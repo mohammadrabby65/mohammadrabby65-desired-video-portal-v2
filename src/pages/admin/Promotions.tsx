@@ -255,7 +255,7 @@ export function Promotions() {
                   <code className="font-mono text-neutral-300">
                     {EXOCLICK_CONFIG.videoSlider.insClassName}
                   </code>
-                  , default OFF)
+                  )
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">

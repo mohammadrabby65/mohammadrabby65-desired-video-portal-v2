@@ -72,7 +72,7 @@ export interface AdvertisementSettingsData {
   socialBarEnabled: boolean;
   popunderEnabled: boolean;
   nativeBannerEnabled: boolean;
-  // ExoClick zone controls (Zones 1-3 default true; Zones 4-5 default false until explicitly enabled)
+  // ExoClick zone controls (Zones 1-3 and Zone 5 Video Slider default true; Zone 4 Popunder defaults false)
   exoMobileBannerEnabled: boolean;
   exoInStreamVastEnabled: boolean;
   exoInPagePushEnabled: boolean;
@@ -88,7 +88,7 @@ export const DEFAULT_ADVERTISEMENT_SETTINGS: AdvertisementSettingsData = {
   exoInStreamVastEnabled: true,
   exoInPagePushEnabled: true,
   exoPopunderEnabled: false,
-  exoVideoSliderEnabled: false,
+  exoVideoSliderEnabled: true,
 };
 
 let cachedSettings: AdvertisementSettingsData | null = null;
@@ -121,7 +121,7 @@ export function normalizeAdvertisementSettings(
     exoVideoSliderEnabled:
       typeof raw?.exoVideoSliderEnabled === "boolean"
         ? raw.exoVideoSliderEnabled
-        : false,
+        : true,
   };
 }
 
@@ -196,12 +196,193 @@ export function useAdvertisementSettings() {
   return { settings, loaded };
 }
 
+const inPagePushImageByOptimumUrl = new Map<string, string>();
+const inPagePushImageByTitle = new Map<string, string>();
+let latestInPagePushCreativeImage: string | null = null;
+let xhrNormalizerInstalled = false;
+
+const VIDEO_ASSET_URL_REGEX = /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i;
+
+export function isVideoAssetUrl(url?: string | null): boolean {
+  if (!url || typeof url !== "string") return false;
+  return VIDEO_ASSET_URL_REGEX.test(url.trim());
+}
+
+/**
+ * Resolves the original static/animated image URL (`data.image`) supplied by ExoClick's
+ * `/v1/api.php` creative payload for Zone 6112680 when `data.optimum_image` is an `.mp4`
+ * or fails to decode inside an `<img>` element.
+ */
+export function resolveInPagePushFallbackImage(
+  currentSrc?: string | null,
+  titleText?: string | null
+): string | null {
+  const trimmedSrc = typeof currentSrc === "string" ? currentSrc.trim() : "";
+  if (trimmedSrc && inPagePushImageByOptimumUrl.has(trimmedSrc)) {
+    const mapped = inPagePushImageByOptimumUrl.get(trimmedSrc) || null;
+    if (mapped && mapped !== trimmedSrc) {
+      return mapped;
+    }
+  }
+
+  const trimmedTitle = typeof titleText === "string" ? titleText.trim() : "";
+  if (trimmedTitle && inPagePushImageByTitle.has(trimmedTitle)) {
+    const mapped = inPagePushImageByTitle.get(trimmedTitle) || null;
+    if (mapped && mapped !== trimmedSrc) {
+      return mapped;
+    }
+  }
+
+  if (
+    latestInPagePushCreativeImage &&
+    latestInPagePushCreativeImage !== trimmedSrc
+  ) {
+    return latestInPagePushCreativeImage;
+  }
+
+  return null;
+}
+
+/**
+ * Installs a lightweight XHR response normalizer for ExoClick's `s.magsrv.com/v1/api.php`.
+ *
+ * Root Cause Context:
+ * For animated GIF In-Page Push creatives (such as "Join InstaCams", cid 7674830),
+ * ExoClick's `/v1/api.php` returns both:
+ *   - `data.image`: original `.gif` image URL (HTTP 200, `image/gif`)
+ *   - `data.optimum_image`: transcoded `.mp4` video URL (HTTP 200, `video/mp4`)
+ * However, ExoClick's official `in-page-push-notification.js` checks `MsgSupport.supported("webp")`
+ * without checking if `optimum_image` is an `.mp4` video, and assigns `optimum_image` directly
+ * to `<img class="msg-ipp-image" src="...mp4" alt="Image">`, which fails to decode in `<img>`.
+ *
+ * This normalizer records the creative's official `data.image` URL and normalizes
+ * `data.optimum_image` to `data.image` ONLY for In-Page Push zones where `optimum_image`
+ * is a video file and `image` is a valid image URL. All click URLs, impression beacons,
+ * delays, capping, and other zones remain 100% untouched.
+ */
+export function installExoClickInPagePushMediaNormalizer(): void {
+  if (typeof window === "undefined" || xhrNormalizerInstalled) return;
+  if (typeof XMLHttpRequest === "undefined") return;
+  xhrNormalizerInstalled = true;
+
+  try {
+    const proto = XMLHttpRequest.prototype;
+    const nativeOpen = proto.open;
+    const nativeSend = proto.send;
+    const responseTextDescriptor = Object.getOwnPropertyDescriptor(
+      proto,
+      "responseText"
+    );
+    const nativeResponseTextGetter = responseTextDescriptor?.get;
+
+    if (!nativeOpen || !nativeSend || !nativeResponseTextGetter) {
+      return;
+    }
+
+    proto.open = function (
+      method: string,
+      url: string | URL,
+      ...rest: any[]
+    ): void {
+      try {
+        const urlStr = String(url || "");
+        if (/magsrv\.com\/v1\/api\.php/i.test(urlStr)) {
+          (this as any).__dhIsExoClickApi = true;
+        }
+      } catch {
+        // Ignore inspection errors
+      }
+      return (nativeOpen as any).call(this, method, url, ...rest);
+    };
+
+    proto.send = function (body?: Document | XMLHttpRequestBodyInit | null): void {
+      if ((this as any).__dhIsExoClickApi && !(this as any).__dhBoundExoApi) {
+        (this as any).__dhBoundExoApi = true;
+        try {
+          let cachedNormalizedText: string | null = null;
+          Object.defineProperty(this, "responseText", {
+            configurable: true,
+            get: () => {
+              const rawText: string = nativeResponseTextGetter.call(this);
+              if (this.readyState !== 4 || this.status !== 200 || !rawText) {
+                return rawText;
+              }
+              if (cachedNormalizedText !== null) {
+                return cachedNormalizedText;
+              }
+              try {
+                const parsed = JSON.parse(rawText);
+                let modified = false;
+                if (parsed && Array.isArray(parsed.zones)) {
+                  for (const zone of parsed.zones) {
+                    const isInPagePush =
+                      zone &&
+                      (zone.type === "in_page_push_notification" ||
+                        String(zone.idzone) ===
+                          EXOCLICK_CONFIG.inPagePush.zoneId);
+                    if (!isInPagePush || !zone.data) continue;
+
+                    const rawImage =
+                      typeof zone.data.image === "string"
+                        ? zone.data.image.trim()
+                        : "";
+                    const rawOptimum =
+                      typeof zone.data.optimum_image === "string"
+                        ? zone.data.optimum_image.trim()
+                        : "";
+                    const rawTitle =
+                      typeof zone.data.title === "string"
+                        ? zone.data.title.trim()
+                        : "";
+
+                    if (rawImage && !isVideoAssetUrl(rawImage)) {
+                      latestInPagePushCreativeImage = rawImage;
+                      if (rawOptimum) {
+                        inPagePushImageByOptimumUrl.set(rawOptimum, rawImage);
+                      }
+                      if (rawTitle) {
+                        inPagePushImageByTitle.set(rawTitle, rawImage);
+                      }
+
+                      if (rawOptimum && isVideoAssetUrl(rawOptimum)) {
+                        zone.data.optimum_image = rawImage;
+                        modified = true;
+                      }
+                    }
+                  }
+                }
+                cachedNormalizedText = modified
+                  ? JSON.stringify(parsed)
+                  : rawText;
+                return cachedNormalizedText;
+              } catch {
+                cachedNormalizedText = rawText;
+                return rawText;
+              }
+            },
+          });
+        } catch {
+          // Fallback to native responseText if defineProperty is restricted
+        }
+      }
+      return nativeSend.call(this, body);
+    };
+  } catch {
+    // Ignore errors in non-standard environments
+  }
+}
+
+if (typeof window !== "undefined") {
+  installExoClickInPagePushMediaNormalizer();
+}
+
 /**
  * Ensures `https://a.magsrv.com/ad-provider.js` is injected into the document
  * at most once globally across the entire SPA session.
  */
 export function ensureExoClickProviderScript(): void {
   if (typeof document === "undefined") return;
+  installExoClickInPagePushMediaNormalizer();
   const src = EXOCLICK_CONFIG.providerScriptSrc;
   if (document.querySelector(`script[src="${src}"]`)) {
     return;

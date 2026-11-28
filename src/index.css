@@ -153,3 +153,18 @@ html, body {
   animation: pulse 1.5s ease-in-out infinite;
   animation-delay: 0.6s;
 }
+
+/* ExoClick Zone 6112680 In-Page Push thumbnail sizing & alt-text suppression */
+#msg-ipp-6112680 .msg-ipp-image,
+#msg-ipp-6112680 .exo-ipp-image {
+  width: 96px;
+  height: 96px;
+  min-width: 96px;
+  min-height: 96px;
+  object-fit: cover;
+  object-position: center;
+  flex-shrink: 0;
+  color: transparent;
+  font-size: 0;
+}
+

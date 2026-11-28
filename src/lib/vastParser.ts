@@ -7,10 +7,18 @@
  * normalizes `?id=` URLs to `?idzone=` (as required by ExoClick's `s.magsrv.com/v1/vast.php` endpoint),
  * follows Wrapper `<VASTAdTagURI>` redirects (up to 3 hops) with `credentials: "include"`
  * (falling back to `"omit"` if CORS requires it), extracts playable HTML5 `<MediaFile>` sources
- * (MP4/WebM), click-through URLs, skip offsets (default 5s), and tracking beacons.
+ * (MP4/WebM), click-through URLs, skip offsets (default 5s), and tracking beacons (including
+ * VAST 3.0/4.x `<Tracking event="progress" offset="...">` beacons used by ExoClick's `vregister.php`).
  */
 
 import { EXOCLICK_CONFIG } from "./exoclickConfig";
+
+export interface VastProgressTrackingEvent {
+  url: string;
+  offsetSeconds: number | null;
+  offsetRatio: number | null;
+  rawOffset: string;
+}
 
 export interface VastTrackingEvents {
   impressions: string[];
@@ -22,6 +30,7 @@ export interface VastTrackingEvents {
   complete: string[];
   skip: string[];
   clickTracking: string[];
+  progress: VastProgressTrackingEvent[];
 }
 
 export interface VastLinearAd {
@@ -81,6 +90,7 @@ function createEmptyTracking(): VastTrackingEvents {
     complete: [],
     skip: [],
     clickTracking: [],
+    progress: [],
   };
 }
 
@@ -98,13 +108,14 @@ function mergeTracking(
     complete: [...target.complete, ...source.complete],
     skip: [...target.skip, ...source.skip],
     clickTracking: [...target.clickTracking, ...source.clickTracking],
+    progress: [...target.progress, ...source.progress],
   };
 }
 
 /**
- * Parses HH:MM:SS(.mmm) or percentage into seconds.
+ * Parses HH:MM:SS(.mmm) or percentage into floating-point seconds.
  */
-export function parseVastTimeOffset(
+export function parseVastTimeOffsetPrecise(
   raw: string | null | undefined,
   durationSeconds = 0
 ): number | null {
@@ -115,7 +126,7 @@ export function parseVastTimeOffset(
   if (trimmed.endsWith("%")) {
     const pct = parseFloat(trimmed.slice(0, -1));
     if (Number.isFinite(pct) && pct >= 0 && durationSeconds > 0) {
-      return Math.max(0, Math.round((pct / 100) * durationSeconds));
+      return Math.max(0, (pct / 100) * durationSeconds);
     }
     return null;
   }
@@ -126,14 +137,25 @@ export function parseVastTimeOffset(
     const m = parseInt(parts[1], 10) || 0;
     const s = parseFloat(parts[2]) || 0;
     const total = h * 3600 + m * 60 + s;
-    return Number.isFinite(total) && total >= 0 ? Math.round(total) : null;
+    return Number.isFinite(total) && total >= 0 ? total : null;
   }
 
   const numeric = parseFloat(trimmed);
   if (Number.isFinite(numeric) && numeric >= 0) {
-    return Math.round(numeric);
+    return numeric;
   }
   return null;
+}
+
+/**
+ * Parses HH:MM:SS(.mmm) or percentage into rounded integer seconds.
+ */
+export function parseVastTimeOffset(
+  raw: string | null | undefined,
+  durationSeconds = 0
+): number | null {
+  const precise = parseVastTimeOffsetPrecise(raw, durationSeconds);
+  return precise !== null ? Math.round(precise) : null;
 }
 
 function getElementsText(parent: Element | Document, tagName: string): string[] {
@@ -175,6 +197,46 @@ function extractTrackingFromScope(scope: Element | Document): VastTrackingEvents
       case "skip":
         tracking.skip.push(url);
         break;
+      case "progress": {
+        const rawOffset = (node.getAttribute("offset") || "").trim();
+        let offsetSeconds: number | null = null;
+        let offsetRatio: number | null = null;
+
+        if (rawOffset.endsWith("%")) {
+          const pct = parseFloat(rawOffset.slice(0, -1));
+          if (Number.isFinite(pct) && pct >= 0) {
+            offsetRatio = Math.max(0, Math.min(1, pct / 100));
+          }
+        } else if (rawOffset) {
+          offsetSeconds = parseVastTimeOffsetPrecise(rawOffset, 0);
+        }
+
+        // If offset attribute was omitted, inspect query param `progress=` (e.g. progress=25%25 or 00:00:10.000)
+        if (offsetSeconds === null && offsetRatio === null) {
+          try {
+            const parsedUrl = new URL(url);
+            const qpProgress = (parsedUrl.searchParams.get("progress") || "").trim();
+            if (qpProgress.endsWith("%")) {
+              const pct = parseFloat(qpProgress.slice(0, -1));
+              if (Number.isFinite(pct) && pct >= 0) {
+                offsetRatio = Math.max(0, Math.min(1, pct / 100));
+              }
+            } else if (qpProgress) {
+              offsetSeconds = parseVastTimeOffsetPrecise(qpProgress, 0);
+            }
+          } catch {
+            // Ignore URL parse error
+          }
+        }
+
+        tracking.progress.push({
+          url,
+          offsetSeconds,
+          offsetRatio,
+          rawOffset,
+        });
+        break;
+      }
       default:
         break;
     }
@@ -183,14 +245,33 @@ function extractTrackingFromScope(scope: Element | Document): VastTrackingEvents
   return tracking;
 }
 
-/**
- * Fires VAST tracking URLs quietly in the background without blocking UI or throwing errors.
- */
-export function fireVastBeacons(urls: string[]): void {
-  if (typeof window === "undefined" || !Array.isArray(urls)) return;
-  const uniqueUrls = Array.from(new Set(urls));
-  for (const url of uniqueUrls) {
-    if (!url || !/^https?:\/\//i.test(url)) continue;
+function sendSingleVastBeacon(url: string): void {
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.withCredentials = true;
+    xhr.onerror = () => {
+      // Fallback for third-party non-ExoClick trackers that return wildcard CORS headers
+      try {
+        const retryXhr = new XMLHttpRequest();
+        retryXhr.open("GET", url, true);
+        retryXhr.withCredentials = false;
+        retryXhr.onerror = () => {
+          try {
+            const img = new Image();
+            img.referrerPolicy = "no-referrer-when-downgrade";
+            img.src = url;
+          } catch {
+            // Ignore fallback error
+          }
+        };
+        retryXhr.send();
+      } catch {
+        // Ignore retry error
+      }
+    };
+    xhr.send();
+  } catch {
     try {
       const img = new Image();
       img.referrerPolicy = "no-referrer-when-downgrade";
@@ -198,6 +279,28 @@ export function fireVastBeacons(urls: string[]): void {
     } catch {
       // Ignore beacon errors
     }
+  }
+}
+
+/**
+ * Fires VAST tracking URLs using credentialed XMLHttpRequest (`withCredentials = true`),
+ * matching ExoClick's official `AdLoader.trackImpression` implementation in `ad-provider.js`
+ * so `s.magsrv.com/vregister.php` receives the syndication session cookies set by `vast.php`.
+ */
+export function fireVastBeacons(
+  urls: string[],
+  options?: { errorCode?: number }
+): void {
+  if (typeof window === "undefined" || !Array.isArray(urls)) return;
+  const uniqueUrls = Array.from(new Set(urls));
+  const errCodeStr = String(options?.errorCode ?? 405);
+
+  for (const rawUrl of uniqueUrls) {
+    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) continue;
+    const finalUrl = rawUrl
+      .replace(/\[ERRORCODE\]/gi, errCodeStr)
+      .replace(/%5BERRORCODE%5D/gi, errCodeStr);
+    sendSingleVastBeacon(finalUrl);
   }
 }
 
@@ -236,7 +339,10 @@ async function fetchVastXmlWithTimeout(
   timeoutMs: number,
   hopIndex: number
 ): Promise<string | null> {
-  vastDebugLog("VAST request started", { hop: hopIndex, zoneId: EXOCLICK_CONFIG.inStreamVast.zoneId });
+  vastDebugLog("VAST request started", {
+    hop: hopIndex,
+    zoneId: EXOCLICK_CONFIG.inStreamVast.zoneId,
+  });
 
   let result = await fetchVastXmlAttempt(url, "include", timeoutMs);
   if (!result) {
@@ -244,7 +350,9 @@ async function fetchVastXmlWithTimeout(
   }
 
   if (!result) {
-    vastDebugLog("HTTP response failed (network/CORS/timeout)", { hop: hopIndex });
+    vastDebugLog("HTTP response failed (network/CORS/timeout)", {
+      hop: hopIndex,
+    });
     return null;
   }
 
@@ -271,6 +379,7 @@ export async function resolveVastLinearAd(
   let currentUrl = normalizeExoClickVastUrl(vastUrl);
   let accumulatedTracking = createEmptyTracking();
   let inheritedSkipOffset: number | null = null;
+  let inheritedClickThrough: string | null = null;
 
   for (let depth = 0; depth <= maxWrapperDepth; depth++) {
     const xmlText = await fetchVastXmlWithTimeout(
@@ -315,6 +424,14 @@ export async function resolveVastLinearAd(
     // Check if this is a Wrapper pointing to another VAST tag
     const wrapperElement = adElement.getElementsByTagName("Wrapper")[0];
     if (wrapperElement) {
+      const wrapperClickThroughs = getElementsText(
+        wrapperElement,
+        "ClickThrough"
+      );
+      if (wrapperClickThroughs.length > 0) {
+        inheritedClickThrough = wrapperClickThroughs[0];
+      }
+
       const nextTagUris = getElementsText(wrapperElement, "VASTAdTagURI");
       if (nextTagUris.length > 0) {
         const nextUri = nextTagUris[0];
@@ -331,14 +448,19 @@ export async function resolveVastLinearAd(
         } catch {
           // Ignore URL parse error
         }
-        vastDebugLog("VAST parsing result: Wrapper resolved, following VASTAdTagURI", {
-          hop: depth,
-          vastVersion,
-        });
+        vastDebugLog(
+          "VAST parsing result: Wrapper resolved, following VASTAdTagURI",
+          {
+            hop: depth,
+            vastVersion,
+          }
+        );
         currentUrl = nextUri;
         continue;
       }
-      vastDebugLog("VAST Wrapper missing VASTAdTagURI fallback", { hop: depth });
+      vastDebugLog("VAST Wrapper missing VASTAdTagURI fallback", {
+        hop: depth,
+      });
       return null;
     }
 
@@ -445,9 +567,18 @@ export async function resolveVastLinearAd(
     });
 
     const chosen = candidates[0];
-    const clickThroughUrls = getElementsText(linearElement, "ClickThrough");
+    const linearClickThroughUrls = getElementsText(
+      linearElement,
+      "ClickThrough"
+    );
+    const adClickThroughUrls =
+      linearClickThroughUrls.length > 0
+        ? linearClickThroughUrls
+        : getElementsText(adElement, "ClickThrough");
     const clickThroughUrl =
-      clickThroughUrls.length > 0 ? clickThroughUrls[0] : null;
+      adClickThroughUrls.length > 0
+        ? adClickThroughUrls[0]
+        : inheritedClickThrough;
 
     vastDebugLog("VAST parsing result & Media URL selection", {
       hop: depth,
@@ -457,6 +588,8 @@ export async function resolveVastLinearAd(
       durationSeconds,
       skipDelaySeconds,
       hasClickThrough: Boolean(clickThroughUrl),
+      impressionCount: accumulatedTracking.impressions.length,
+      progressCount: accumulatedTracking.progress.length,
     });
 
     return {

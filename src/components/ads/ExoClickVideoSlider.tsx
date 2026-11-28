@@ -15,7 +15,7 @@ import {
  * <ins class="eas6a97888e31" data-zoneid="6112694"></ins>
  * <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
  *
- * - Default state: OFF (`exoVideoSliderEnabled: false`) until explicitly enabled in Admin Promotions.
+ * - Default state: ON (`exoVideoSliderEnabled: true`) unless disabled in Admin Promotions.
  * - Mounted once globally inside public `Layout.tsx` (never inside `VideoPlayer.tsx` or on `/admin` routes).
  * - Deduplicates `<script src="https://a.magsrv.com/ad-provider.js">` globally and prevents duplicate
  *   `<ins class="eas6a97888e31" data-zoneid="6112694">` initialization across React re-renders and SPA navigation.
@@ -77,7 +77,7 @@ export const ExoClickVideoSlider = memo(function ExoClickVideoSlider() {
       ref={containerRef}
       data-exoclick-zone={EXOCLICK_CONFIG.videoSlider.zoneId}
       aria-hidden="true"
-      className="pointer-events-auto max-w-full overflow-hidden"
+      className="pointer-events-auto"
     />
   );
 });

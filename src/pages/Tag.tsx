@@ -93,7 +93,7 @@ export function Tag() {
                 : videos.map((video, index) => (
                     <Fragment key={video.id}>
                       <VideoCard video={video} />
-                      {index === 4 && <PromoWidget />}
+                      {index === Math.min(4, videos.length - 1) && <PromoWidget />}
                     </Fragment>
                   ))}
             </div>

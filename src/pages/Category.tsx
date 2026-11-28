@@ -199,7 +199,7 @@ export function Category() {
                 : videos.map((video: any, index: number) => (
                     <Fragment key={video.id}>
                       <VideoCard video={video} priority={index < 4} />
-                      {index === 4 && <PromoWidget />}
+                      {index === Math.min(4, videos.length - 1) && <PromoWidget />}
                     </Fragment>
                   ))}
             </div>
