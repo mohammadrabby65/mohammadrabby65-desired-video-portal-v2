@@ -24,6 +24,7 @@ import {
   VastLinearAd,
   resolveVastLinearAd,
   fireVastBeacons,
+  vastDebugLog,
 } from "../../lib/vastParser";
 
 interface VideoPlayerProps {
@@ -325,10 +326,12 @@ export function VideoPlayer({
             setShowPoster(false);
             setIsVastFetching(false);
             return;
+          } else {
+            vastDebugLog("No-fill fallback: starting main video immediately");
           }
         }
       } catch {
-        // Fallback smoothly to main video playback if VAST fetch fails
+        vastDebugLog("Ad playback error during VAST fetch: falling back to main video");
       }
       setIsVastFetching(false);
     }
@@ -344,6 +347,7 @@ export function VideoPlayer({
 
     const watchdog = setTimeout(() => {
       if (!started) {
+        vastDebugLog("Ad playback error: 6s watchdog timeout, falling back to main video");
         fireVastBeacons(activeVastAd.tracking.errors);
         finishVastPreRollAndPlayMain(false);
       }
@@ -352,6 +356,11 @@ export function VideoPlayer({
     const handleAdPlaying = () => {
       started = true;
       clearTimeout(watchdog);
+      vastDebugLog("Ad playback started", {
+        durationSeconds: activeVastAd.durationSeconds,
+        skipDelaySeconds: activeVastAd.skipDelaySeconds,
+        muted: adEl.muted,
+      });
       if (!vastQuartilesFiredRef.current.impression) {
         vastQuartilesFiredRef.current.impression = true;
         fireVastBeacons(activeVastAd.tracking.impressions);
@@ -365,6 +374,22 @@ export function VideoPlayer({
     adEl.addEventListener("playing", handleAdPlaying);
     adEl.muted = isVastMuted;
 
+    let rafId: number | null = null;
+    const syncProgress = () => {
+      if (adVideoRef.current) {
+        const cur = adVideoRef.current.currentTime;
+        if (Number.isFinite(cur) && cur >= 0) {
+          setVastCurrentTime(cur);
+        }
+        const dur = adVideoRef.current.duration;
+        if (Number.isFinite(dur) && dur > 0) {
+          setVastDuration(dur);
+        }
+      }
+      rafId = requestAnimationFrame(syncProgress);
+    };
+    rafId = requestAnimationFrame(syncProgress);
+
     const playAttempt = adEl.play();
     if (playAttempt !== undefined) {
       playAttempt.catch(() => {
@@ -373,6 +398,7 @@ export function VideoPlayer({
         setIsVastMuted(true);
         adEl.play().catch(() => {
           clearTimeout(watchdog);
+          vastDebugLog("Ad playback error: autoplay blocked even when muted, falling back to main video");
           fireVastBeacons(activeVastAd.tracking.errors);
           finishVastPreRollAndPlayMain(false);
         });
@@ -381,6 +407,7 @@ export function VideoPlayer({
 
     return () => {
       clearTimeout(watchdog);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       adEl.removeEventListener("playing", handleAdPlaying);
     };
   }, [activeVastAd]);
@@ -771,7 +798,11 @@ export function VideoPlayer({
 
           <div className="absolute inset-0 flex flex-col items-center justify-center scale-95 group-hover/poster:scale-100">
             <div className="w-24 h-24 bg-primary/90 text-white rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(229,9,20,0.4)] group-hover/poster:bg-primary group-hover/poster:shadow-[0_0_60px_rgba(229,9,20,0.6)] backdrop-blur-md border border-white/20">
-              <Play className="w-12 h-12 ml-2" fill="currentColor" />
+              {isVastFetching ? (
+                <div className="w-10 h-10 border-3 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Play className="w-12 h-12 ml-2" fill="currentColor" />
+              )}
             </div>
             {playError && (
               <div className="mt-6 px-6 py-2.5 bg-black/60 backdrop-blur-md text-white rounded-full font-medium border border-red-500/50 tracking-wide shadow-lg">
@@ -796,6 +827,7 @@ export function VideoPlayer({
             onTimeUpdate={handleVastTimeUpdate}
             onEnded={() => finishVastPreRollAndPlayMain(false)}
             onError={() => {
+              vastDebugLog("Ad playback error: HTML5 <video> media error, falling back to main video");
               fireVastBeacons(activeVastAd.tracking.errors);
               finishVastPreRollAndPlayMain(false);
             }}

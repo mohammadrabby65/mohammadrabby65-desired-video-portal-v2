@@ -35,9 +35,10 @@ export const EXOCLICK_CONFIG = {
   inStreamVast: {
     name: "DH In-Stream Video Ads",
     zoneId: "6112678",
-    vastUrl: "https://s.magsrv.com/v1/vast.php?id=6112678",
+    vastUrl: "https://s.magsrv.com/v1/vast.php?idzone=6112678",
+    rawVastUrl: "https://s.magsrv.com/v1/vast.php?id=6112678",
     defaultSkipDelaySeconds: 5,
-    fetchTimeoutMs: 4000,
+    fetchTimeoutMs: 5000,
   },
 
   /** Zone 3: DH In-Page Push Notifications */
