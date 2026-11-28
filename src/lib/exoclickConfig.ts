@@ -47,6 +47,24 @@ export const EXOCLICK_CONFIG = {
     zoneId: "6112680",
     insClassName: "eas6a97888e42",
   },
+
+  /** Zone 4: DH Popunder (Official Inline popMagic Vendor Script) */
+  popunder: {
+    name: "DH Popunder",
+    zoneId: "6112690",
+    idzone: 6112690,
+    adsHost: "a.pemsrv.com",
+    syndicationHost: "s.pemsrv.com",
+    frequencyCount: 2,
+    frequencyPeriodMinutes: 60,
+  },
+
+  /** Zone 5: DH Video Slider */
+  videoSlider: {
+    name: "DH Video Slider",
+    zoneId: "6112694",
+    insClassName: "eas6a97888e31",
+  },
 } as const;
 
 export interface AdvertisementSettingsData {
@@ -54,10 +72,12 @@ export interface AdvertisementSettingsData {
   socialBarEnabled: boolean;
   popunderEnabled: boolean;
   nativeBannerEnabled: boolean;
-  // ExoClick zone controls (default true when not yet set in Firestore)
+  // ExoClick zone controls (Zones 1-3 default true; Zones 4-5 default false until explicitly enabled)
   exoMobileBannerEnabled: boolean;
   exoInStreamVastEnabled: boolean;
   exoInPagePushEnabled: boolean;
+  exoPopunderEnabled: boolean;
+  exoVideoSliderEnabled: boolean;
 }
 
 export const DEFAULT_ADVERTISEMENT_SETTINGS: AdvertisementSettingsData = {
@@ -67,6 +87,8 @@ export const DEFAULT_ADVERTISEMENT_SETTINGS: AdvertisementSettingsData = {
   exoMobileBannerEnabled: true,
   exoInStreamVastEnabled: true,
   exoInPagePushEnabled: true,
+  exoPopunderEnabled: false,
+  exoVideoSliderEnabled: false,
 };
 
 let cachedSettings: AdvertisementSettingsData | null = null;
@@ -92,6 +114,14 @@ export function normalizeAdvertisementSettings(
       typeof raw?.exoInPagePushEnabled === "boolean"
         ? raw.exoInPagePushEnabled
         : true,
+    exoPopunderEnabled:
+      typeof raw?.exoPopunderEnabled === "boolean"
+        ? raw.exoPopunderEnabled
+        : false,
+    exoVideoSliderEnabled:
+      typeof raw?.exoVideoSliderEnabled === "boolean"
+        ? raw.exoVideoSliderEnabled
+        : false,
   };
 }
 

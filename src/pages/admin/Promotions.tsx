@@ -210,6 +210,69 @@ export function Promotions() {
                 <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
               </label>
             </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-white font-medium">
+                  ExoClick Popunder — Zone {EXOCLICK_CONFIG.popunder.zoneId}
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  {EXOCLICK_CONFIG.popunder.name} — Zone ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {EXOCLICK_CONFIG.popunder.zoneId}
+                  </code>{" "}
+                  (Capping: {EXOCLICK_CONFIG.popunder.frequencyCount}/
+                  {EXOCLICK_CONFIG.popunder.frequencyPeriodMinutes}m, default OFF)
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.exoPopunderEnabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      exoPopunderEnabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-white font-medium">
+                  ExoClick Video Slider — Zone {EXOCLICK_CONFIG.videoSlider.zoneId}
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  {EXOCLICK_CONFIG.videoSlider.name} — Zone ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {EXOCLICK_CONFIG.videoSlider.zoneId}
+                  </code>{" "}
+                  (Class:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {EXOCLICK_CONFIG.videoSlider.insClassName}
+                  </code>
+                  , default OFF)
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.exoVideoSliderEnabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      exoVideoSliderEnabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
           </div>
         </div>
 
