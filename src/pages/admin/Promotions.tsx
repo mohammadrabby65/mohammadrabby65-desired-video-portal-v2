@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
-import { Save, Loader2 } from "lucide-react";
+import { Save, Loader2, PauseCircle } from "lucide-react";
+import { ADSTERRA_ENABLED } from "../../lib/adsterraConfig";
 
 export function Promotions() {
   const [formData, setFormData] = useState({
@@ -68,6 +69,23 @@ export function Promotions() {
       <h1 className="text-2xl font-bold text-white tracking-tight">
         Advertisement Settings
       </h1>
+
+      {!ADSTERRA_ENABLED && (
+        <div
+          role="note"
+          className="flex items-start gap-3 px-4 py-3.5 rounded-xl text-sm border bg-amber-500/10 border-amber-500/30 text-amber-300"
+        >
+          <PauseCircle className="w-5 h-5 shrink-0 mt-0.5 text-amber-400" />
+          <div className="space-y-1">
+            <p className="font-semibold text-amber-200">
+              Adsterra Ads Temporarily Paused Globally
+            </p>
+            <p className="text-amber-300/90 text-xs leading-relaxed">
+              All Adsterra scripts, placements, and Smartlink redirects are currently suspended via the centralized feature toggle (<code className="font-mono text-amber-200">ADSTERRA_DEFAULT_ENABLED</code> in <code className="font-mono text-amber-200">src/lib/adsterraConfig.ts</code> or <code className="font-mono text-amber-200">VITE_ADSTERRA_ENABLED=true</code>). Your saved Firestore ad toggles below remain preserved and will automatically take effect upon reactivation.
+            </p>
+          </div>
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit}

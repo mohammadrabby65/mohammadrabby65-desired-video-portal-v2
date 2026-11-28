@@ -4,6 +4,7 @@ import { useVideoBySlug, useAdjacentVideos } from "../hooks/useVideos";
 import { useVote } from "../hooks/useVote";
 import { VideoPlayer } from "../components/video/VideoPlayer";
 import { AdsterraBanner320x50 } from "../components/ads/AdsterraBanner320x50";
+import { ADSTERRA_ENABLED, ADSTERRA_CONFIG } from "../lib/adsterraConfig";
 import { VideoGallery } from "../components/video/VideoGallery";
 import { RelatedVideos } from "../components/video/RelatedVideos";
 import { SEO } from "../components/seo/SEO";
@@ -186,7 +187,7 @@ export function Video() {
           {/* Main Video Section */}
           <div className="flex-1 max-w-[1400px] min-w-0">
             {/* Adsterra 320x50 Banner (Directly Above Video Player) */}
-            <AdsterraBanner320x50 key={video.id} />
+            {ADSTERRA_ENABLED && <AdsterraBanner320x50 key={video.id} />}
 
             {/* Premium Player Container */}
             <div className="sm:rounded-2xl overflow-hidden bg-black sm:border sm:border-neutral-800/60 relative w-full shadow-xl">
@@ -270,9 +271,9 @@ export function Video() {
                     <Download className="w-4 h-4" />
                     <span>Download</span>
                   </Link>
-                ) : (
+                ) : ADSTERRA_ENABLED ? (
                   <a
-                    href="https://predestineheadypleasure.com/wbunjk6rq?key=53693a97cb2d7fe1805610bc89cca2ab"
+                    href={ADSTERRA_CONFIG.smartlinkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 bg-red-600 hover:bg-red-500 rounded-full text-[13px] sm:text-sm font-semibold text-white transition-colors shadow-lg shadow-red-500/20"
@@ -280,7 +281,7 @@ export function Video() {
                     <Download className="w-4 h-4" />
                     <span>Download</span>
                   </a>
-                )}
+                ) : null}
                 <button
                   onClick={handleReport}
                   className="flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 bg-transparent hover:bg-red-500/10 border border-transparent hover:border-red-500/30 rounded-full text-[13px] sm:text-sm font-semibold text-neutral-500 hover:text-red-500 transition-colors ml-auto"
