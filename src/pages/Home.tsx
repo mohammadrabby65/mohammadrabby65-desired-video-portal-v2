@@ -8,6 +8,7 @@ import { NavLink, useSearchParams, Link } from "react-router-dom";
 import { SEO } from "../components/seo/SEO";
 import { Pagination } from "../components/ui/Pagination";
 import { formatTimeAgo } from "../lib/utils";
+import { ExoClickMobileBanner } from "../components/ads/ExoClickMobileBanner";
 
 type SortOption = {
   label: string;
@@ -336,6 +337,9 @@ export function Home() {
                 </div>
               </section>
             )}
+
+            {/* ExoClick Zone 1 — Mobile 300x250 Banner (Below Trending Now, Mobile Only) */}
+            <ExoClickMobileBanner placement="home-mobile-mid" />
 
             {/* Main Video Catalog Grid */}
             <section aria-label="Video Catalog" className="mb-8">

@@ -4,6 +4,7 @@ import { useVideoBySlug, useAdjacentVideos } from "../hooks/useVideos";
 import { useVote } from "../hooks/useVote";
 import { VideoPlayer } from "../components/video/VideoPlayer";
 import { AdsterraBanner320x50 } from "../components/ads/AdsterraBanner320x50";
+import { ExoClickMobileBanner } from "../components/ads/ExoClickMobileBanner";
 import { ADSTERRA_ENABLED, ADSTERRA_CONFIG } from "../lib/adsterraConfig";
 import { VideoGallery } from "../components/video/VideoGallery";
 import { RelatedVideos } from "../components/video/RelatedVideos";
@@ -368,6 +369,9 @@ export function Video() {
                   )}
                 </div>
               </div>
+
+              {/* ExoClick Zone 1 — Mobile 300x250 Banner (Below Video Details, Mobile Only) */}
+              <ExoClickMobileBanner placement={`video-mobile-below-${video.id}`} className="mt-4" />
 
               {/* Prev / Next */}
               {adjacent && (adjacent.prev || adjacent.next) && (

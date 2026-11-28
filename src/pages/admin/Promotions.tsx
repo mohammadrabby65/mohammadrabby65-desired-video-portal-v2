@@ -3,12 +3,17 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { Save, Loader2, PauseCircle } from "lucide-react";
 import { ADSTERRA_ENABLED } from "../../lib/adsterraConfig";
+import {
+  EXOCLICK_CONFIG,
+  DEFAULT_ADVERTISEMENT_SETTINGS,
+  normalizeAdvertisementSettings,
+  updateCachedAdvertisementSettings,
+  AdvertisementSettingsData,
+} from "../../lib/exoclickConfig";
 
 export function Promotions() {
-  const [formData, setFormData] = useState({
-    socialBarEnabled: false,
-    popunderEnabled: false,
-    nativeBannerEnabled: false,
+  const [formData, setFormData] = useState<AdvertisementSettingsData>({
+    ...DEFAULT_ADVERTISEMENT_SETTINGS,
   });
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -19,7 +24,9 @@ export function Promotions() {
         const docRef = doc(db, "settings", "advertisements");
         const snap = await getDoc(docRef);
         if (snap.exists()) {
-          setFormData(snap.data() as any);
+          const normalized = normalizeAdvertisementSettings(snap.data());
+          setFormData(normalized);
+          updateCachedAdvertisementSettings(normalized);
         }
       } catch (err) {
         console.error("Error fetching ads settings", err);
@@ -40,7 +47,10 @@ export function Promotions() {
     setLoading(true);
     setStatusMessage(null);
     try {
-      await setDoc(doc(db, "settings", "advertisements"), formData);
+      await setDoc(doc(db, "settings", "advertisements"), formData, {
+        merge: true,
+      });
+      updateCachedAdvertisementSettings(formData);
       setStatusMessage({
         type: "success",
         text: "Advertisement settings saved successfully.",
@@ -78,10 +88,10 @@ export function Promotions() {
           <PauseCircle className="w-5 h-5 shrink-0 mt-0.5 text-amber-400" />
           <div className="space-y-1">
             <p className="font-semibold text-amber-200">
-              Adsterra Ads Temporarily Paused Globally
+              Adsterra Ads Temporarily Paused Globally (ExoClick Active)
             </p>
             <p className="text-amber-300/90 text-xs leading-relaxed">
-              All Adsterra scripts, placements, and Smartlink redirects are currently suspended via the centralized feature toggle (<code className="font-mono text-amber-200">ADSTERRA_DEFAULT_ENABLED</code> in <code className="font-mono text-amber-200">src/lib/adsterraConfig.ts</code> or <code className="font-mono text-amber-200">VITE_ADSTERRA_ENABLED=true</code>). Your saved Firestore ad toggles below remain preserved and will automatically take effect upon reactivation.
+              All Adsterra scripts, placements, and Smartlink redirects remain suspended via the centralized feature toggle (<code className="font-mono text-amber-200">ADSTERRA_DEFAULT_ENABLED = false</code> in <code className="font-mono text-amber-200">src/lib/adsterraConfig.ts</code>). ExoClick zones below operate independently and can be toggled individually.
             </p>
           </div>
         </div>
@@ -104,10 +114,115 @@ export function Promotions() {
           </div>
         )}
 
+        {/* ExoClick Ad Zones */}
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-white border-b border-neutral-800 pb-2">
-            Ad Networks
-          </h2>
+          <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <h2 className="text-lg font-semibold text-white">
+              ExoClick Ad Zones
+            </h2>
+            <span className="text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-md">
+              Active Network
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-white font-medium">
+                  Mobile Banner (300x250)
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  {EXOCLICK_CONFIG.mobileBanner.name} — Zone ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {EXOCLICK_CONFIG.mobileBanner.zoneId}
+                  </code>
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.exoMobileBannerEnabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      exoMobileBannerEnabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-white font-medium">
+                  In-Stream Video Ads (VAST Pre-Roll)
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  {EXOCLICK_CONFIG.inStreamVast.name} — Zone ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {EXOCLICK_CONFIG.inStreamVast.zoneId}
+                  </code>{" "}
+                  (5s skip delay)
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.exoInStreamVastEnabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      exoInStreamVastEnabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-white font-medium">
+                  In-Page Push Notifications
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  {EXOCLICK_CONFIG.inPagePush.name} — Zone ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {EXOCLICK_CONFIG.inPagePush.zoneId}
+                  </code>
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.exoInPagePushEnabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      exoInPagePushEnabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* Preserved Adsterra Ad Networks */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <h2 className="text-lg font-semibold text-white">
+              Adsterra Ad Networks (Preserved)
+            </h2>
+            <span className="text-xs font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-md">
+              {ADSTERRA_ENABLED ? "Active" : "Globally Paused"}
+            </span>
+          </div>
 
           <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between">

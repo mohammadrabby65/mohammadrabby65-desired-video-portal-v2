@@ -4,6 +4,7 @@ import { Menu, Dices, ShieldAlert, Mail, Send, ChevronRight } from "lucide-react
 import { LiveSearch } from "./LiveSearch";
 import { Sidebar } from "./Sidebar";
 import { ScriptManager } from "./ScriptManager";
+import { ExoClickInPagePush } from "../ads/ExoClickInPagePush";
 
 export function Layout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -37,6 +38,7 @@ export function Layout() {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-50 flex flex-col w-full overflow-x-hidden relative selection:bg-primary/30 selection:text-white">
       <ScriptManager />
+      <ExoClickInPagePush />
       <header className="sticky top-0 z-50 bg-neutral-950/90 backdrop-blur-xl border-b border-neutral-800">
         <div className="container mx-auto px-3 sm:px-6 lg:px-8 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-6 relative">
           {/* Left Zone: Drawer Trigger & Brand Mark */}
