@@ -101,7 +101,7 @@ export function SearchSuggestionsList({
     : "px-3.5 py-2.5 sm:px-4 sm:py-3";
 
   return (
-    <ul className="divide-y divide-neutral-800/80" role="listbox">
+    <ul className="divide-y divide-neutral-850" role="listbox">
       {suggestions.map((item) => {
         if (item.type === "video") {
           return (
@@ -109,7 +109,7 @@ export function SearchSuggestionsList({
               <button
                 type="button"
                 onClick={() => onSelectVideo(item)}
-                className={`w-full text-left ${rowPadding} flex items-center gap-3 hover:bg-neutral-800/80 active:bg-neutral-800 transition-colors group`}
+                className={`w-full text-left ${rowPadding} flex items-center gap-3 hover:bg-neutral-800 active:bg-neutral-800 transition-colors group`}
               >
                 <SuggestionThumbnail
                   src={item.thumbnailUrl}
@@ -117,7 +117,7 @@ export function SearchSuggestionsList({
                   compact={compact}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs sm:text-sm font-medium text-neutral-100 line-clamp-1 group-hover:text-primary transition-colors">
+                  <p className="text-xs sm:text-sm font-medium text-neutral-50 line-clamp-1 group-hover:text-primary transition-colors">
                     {item.title}
                   </p>
                   {(item.category || item.duration) && (
@@ -128,12 +128,12 @@ export function SearchSuggestionsList({
                         </span>
                       )}
                       {item.category && item.duration && (
-                        <span aria-hidden="true" className="text-neutral-600">
+                        <span aria-hidden="true" className="text-neutral-500">
                           •
                         </span>
                       )}
                       {item.duration && (
-                        <span className="inline-flex items-center gap-1 font-mono text-[10px] sm:text-[11px] text-neutral-300 shrink-0">
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] sm:text-[11px] text-neutral-400 shrink-0">
                           <Clock className="w-2.5 h-2.5 text-neutral-500" />
                           {item.duration}
                         </span>
@@ -152,15 +152,15 @@ export function SearchSuggestionsList({
               <button
                 type="button"
                 onClick={() => onSelectCategory(item)}
-                className={`w-full text-left ${rowPadding} flex items-center justify-between gap-3 hover:bg-neutral-800/80 active:bg-neutral-800 transition-colors group`}
+                className={`w-full text-left ${rowPadding} flex items-center justify-between gap-3 hover:bg-neutral-800 active:bg-neutral-800 transition-colors group`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <Folder className="w-4 h-4 text-primary/80 shrink-0 group-hover:text-primary transition-colors" />
-                  <span className="text-xs sm:text-sm font-medium text-neutral-100 line-clamp-1 group-hover:text-white transition-colors">
+                  <Folder className="w-4 h-4 text-primary shrink-0 transition-colors" />
+                  <span className="text-xs sm:text-sm font-medium text-neutral-50 line-clamp-1 group-hover:text-primary transition-colors">
                     {item.name}
                   </span>
                 </div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-800 text-neutral-400 border border-neutral-700/60 shrink-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-800 text-neutral-400 border border-neutral-700 shrink-0">
                   Category
                 </span>
               </button>
@@ -173,10 +173,10 @@ export function SearchSuggestionsList({
             <button
               type="button"
               onClick={() => onSelectKeyword(item)}
-              className={`w-full text-left ${rowPadding} flex items-center gap-3 hover:bg-neutral-800/80 active:bg-neutral-800 transition-colors group`}
+              className={`w-full text-left ${rowPadding} flex items-center gap-3 hover:bg-neutral-800 active:bg-neutral-800 transition-colors group`}
             >
               <SearchIcon className="w-4 h-4 text-neutral-500 shrink-0 group-hover:text-primary transition-colors" />
-              <span className="text-xs sm:text-sm font-medium text-neutral-200 line-clamp-1 group-hover:text-white transition-colors">
+              <span className="text-xs sm:text-sm font-medium text-neutral-50 line-clamp-1 group-hover:text-primary transition-colors">
                 {item.keyword}
               </span>
             </button>

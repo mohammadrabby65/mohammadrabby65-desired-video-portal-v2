@@ -153,7 +153,7 @@ export function LiveSearch({ isMobileOpen = false, onMobileToggle }: LiveSearchP
           aria-label="Search videos"
           className="flex items-center relative w-full"
         >
-          <SearchIcon className="w-4 h-4 text-neutral-400 absolute left-3.5 pointer-events-none" />
+          <SearchIcon className="w-4 h-4 text-neutral-400 absolute left-3.5 pointer-events-none" strokeWidth={1.9} />
           <input
             ref={desktopInputRef}
             type="search"
@@ -172,22 +172,22 @@ export function LiveSearch({ isMobileOpen = false, onMobileToggle }: LiveSearchP
             placeholder="Search videos, categories..."
             aria-label="Search videos"
             autoComplete="off"
-            className="w-full h-10 pl-10 pr-9 bg-neutral-900/90 hover:bg-neutral-900 focus:bg-neutral-900 text-sm text-white placeholder:text-neutral-500 rounded-full border border-neutral-800 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+            className="w-full h-10 pl-10 pr-9 bg-neutral-900 hover:bg-neutral-800 focus:bg-neutral-800 text-sm text-neutral-50 placeholder:text-neutral-500 rounded-full border border-neutral-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
           />
           {query && (
             <button
               type="button"
               onClick={() => handleClear(false)}
               aria-label="Clear search query"
-              className="absolute right-2.5 p-1 text-neutral-400 hover:text-white rounded-full transition-colors"
+              className="absolute right-2.5 p-1 text-neutral-400 hover:text-neutral-50 rounded-full transition-colors"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" strokeWidth={1.9} />
             </button>
           )}
         </form>
 
         {isDesktopFocused && query.trim().length > 0 && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl overflow-hidden z-50 max-h-[75vh] overflow-y-auto">
+          <div className="absolute top-full left-0 right-0 mt-2 bg-neutral-900 border border-neutral-700 rounded-2xl shadow-2xl overflow-hidden z-50 max-h-[75vh] overflow-y-auto">
             <SearchSuggestionsList
               suggestions={suggestions}
               isFetching={isFetching}
@@ -207,20 +207,20 @@ export function LiveSearch({ isMobileOpen = false, onMobileToggle }: LiveSearchP
         onClick={() =>
           onMobileToggle ? onMobileToggle(!isMobileOpen) : navigate("/search")
         }
-        className="md:hidden h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-full bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
+        className="md:hidden h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-full bg-neutral-800 hover:bg-neutral-700 active:scale-95 border border-neutral-700 hover:border-neutral-600 text-neutral-50 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 cursor-pointer"
         aria-label={isMobileOpen ? "Close search" : "Open search"}
         aria-expanded={isMobileOpen}
       >
         {isMobileOpen ? (
-          <X className="w-4 h-4 text-white" />
+          <X className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50" strokeWidth={1.9} />
         ) : (
-          <SearchIcon className="w-4 h-4 text-neutral-300" />
+          <SearchIcon className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50" strokeWidth={1.9} />
         )}
       </button>
 
       {/* Mobile Expandable Search Bar Row + Autocomplete Dropdown */}
       {isMobileOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-neutral-950/95 backdrop-blur-xl border-b border-neutral-800 px-3.5 py-2.5 z-50 shadow-xl">
+        <div className="md:hidden absolute top-full left-0 right-0 bg-neutral-950/95 backdrop-blur-xl border-b border-neutral-850 px-3.5 py-2.5 z-50 shadow-xl">
           <form
             onSubmit={handleSubmit}
             role="search"
@@ -228,7 +228,7 @@ export function LiveSearch({ isMobileOpen = false, onMobileToggle }: LiveSearchP
             className="flex items-center gap-2"
           >
             <div className="relative flex-1 min-w-0">
-              <SearchIcon className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <SearchIcon className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.9} />
               <input
                 ref={mobileInputRef}
                 type="search"
@@ -240,29 +240,29 @@ export function LiveSearch({ isMobileOpen = false, onMobileToggle }: LiveSearchP
                 placeholder="Search videos, tags, categories..."
                 aria-label="Search videos"
                 autoComplete="off"
-                className="w-full h-10 pl-9 pr-8 bg-neutral-900 text-sm text-white placeholder:text-neutral-500 rounded-xl border border-neutral-800 focus:border-primary focus:outline-none"
+                className="w-full h-10 pl-9 pr-8 bg-neutral-900 focus:bg-neutral-800 text-sm text-neutral-50 placeholder:text-neutral-500 rounded-xl border border-neutral-700 focus:border-primary focus:outline-none transition-colors"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => handleClear(true)}
                   aria-label="Clear search query"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-white rounded-full"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-50 rounded-full"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" strokeWidth={1.9} />
                 </button>
               )}
             </div>
             <button
               type="submit"
-              className="h-10 px-3.5 bg-primary hover:bg-accent text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap shrink-0"
+              className="h-10 px-4 bg-primary hover:bg-primary-hover active:scale-95 text-pure-white text-xs font-bold rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               Search
             </button>
           </form>
 
           {query.trim().length > 0 && (
-            <div className="mt-2.5 bg-neutral-900 border border-neutral-800 rounded-xl shadow-xl overflow-hidden max-h-[65vh] overflow-y-auto">
+            <div className="mt-2.5 bg-neutral-900 border border-neutral-700 rounded-xl shadow-xl overflow-hidden max-h-[65vh] overflow-y-auto">
               <SearchSuggestionsList
                 suggestions={suggestions}
                 isFetching={isFetching}

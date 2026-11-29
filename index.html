@@ -8,7 +8,7 @@
     <meta name="6a97888e-site-verification" content="a355e6000663bbefa2a1bdc0fc93a763">
     <title>DesiredHub</title>
 
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#101014" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -37,17 +37,17 @@
           document.documentElement.style.colorScheme = theme;
           
           // Set immediate background color to prevent flash of wrong color
-          document.documentElement.style.backgroundColor = theme === "light" ? "#f9fafb" : "#0a0a0a";
+          document.documentElement.style.backgroundColor = theme === "light" ? "#f9fafb" : "#101014";
           
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.setAttribute("content", theme === "light" ? "#f9fafb" : "#0a0a0a");
+            meta.setAttribute("content", theme === "light" ? "#f9fafb" : "#101014");
           }
         } catch (e) {
           // Gracefully fallback to default dark theme if storage access is restricted in iframe
           document.documentElement.classList.add("dark");
           document.documentElement.style.colorScheme = "dark";
-          document.documentElement.style.backgroundColor = "#0a0a0a";
+          document.documentElement.style.backgroundColor = "#101014";
         }
       })();
     </script>

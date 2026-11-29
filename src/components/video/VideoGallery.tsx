@@ -79,66 +79,72 @@ export function VideoGallery({ images }: VideoGalleryProps) {
   };
 
   return (
-    <div className="w-full min-w-0 my-6">
-      <div className="flex w-full max-w-full overflow-x-auto overflow-y-hidden gap-3 sm:gap-4 pb-4 pt-2 px-1 scrollbar-hide snap-x snap-mandatory">
+    <div className="w-full min-w-0">
+      <div className="flex w-full max-w-full overflow-x-auto overflow-y-hidden scroll-smooth gap-2.5 sm:gap-3.5 pb-2 pt-1 scrollbar-hide snap-x snap-mandatory">
         {images.map((img, idx) => (
           <button
             key={idx}
+            type="button"
             onClick={() => openLightbox(idx)}
-            className="relative flex-none w-[140px] sm:w-[160px] md:w-[180px] lg:w-[200px] shrink-0 aspect-[9/16] rounded-2xl overflow-hidden group cursor-pointer border border-neutral-800/50 hover:border-neutral-600 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(0,0,0,0.7)] bg-neutral-900 active:scale-[0.98] transition-all snap-center"
+            className="relative flex-none w-[128px] sm:w-[152px] md:w-[168px] lg:w-[184px] shrink-0 aspect-[9/16] rounded-xl overflow-hidden group cursor-pointer border border-neutral-700 hover:border-neutral-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 shadow-md bg-neutral-900 active:scale-[0.98] transition-all duration-200 snap-start"
             aria-label={`View image ${idx + 1} of ${images.length}`}
           >
-            <div className="absolute inset-0 bg-neutral-800/50" />
+            <div className="absolute inset-0 bg-neutral-900" />
             <img
               src={img}
               alt={`Gallery image ${idx + 1}`}
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
             />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
+            <div className="absolute bottom-2 right-2 z-10 bg-neutral-950/85 backdrop-blur-xs border border-neutral-700 px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-neutral-300 tabular-nums opacity-90 group-hover:text-neutral-50 transition-colors">
+              {idx + 1}/{images.length}
+            </div>
           </button>
         ))}
       </div>
 
       {/* Lightbox */}
       {lightboxOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-xl  ">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/95 backdrop-blur-xl">
           {/* Header */}
-          <div className="absolute top-0 inset-x-0 p-4 sm:p-6 flex items-center justify-between z-10 bg-gradient-to-b from-black/80 to-transparent">
-            <div className="text-white/80 font-medium text-sm sm:text-base tracking-wider bg-black/40 px-4 py-1.5 rounded-full backdrop-blur-md border border-white/10">
+          <div className="absolute top-0 inset-x-0 p-4 sm:p-6 flex items-center justify-between z-10">
+            <div className="text-neutral-50 font-semibold text-xs sm:text-sm tabular-nums bg-neutral-900/90 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-neutral-700">
               {currentIndex + 1} / {images.length}
             </div>
             <button
+              type="button"
               onClick={closeLightbox}
-              className="p-2 sm:p-3 bg-black/40 hover:bg-white/10 rounded-full text-white/80 hover:text-white   backdrop-blur-md border border-white/10 "
+              className="w-10 h-10 flex items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 active:scale-95 transition-all"
               aria-label="Close lightbox"
             >
-              <X className="w-5 h-5 sm:w-6 sm:h-6" />
+              <X className="w-5 h-5" strokeWidth={1.9} />
             </button>
           </div>
 
           {/* Navigation Prev */}
           <button
+            type="button"
             onClick={goToPrev}
-            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 p-3 sm:p-4 bg-black/40 hover:bg-white/10 rounded-full text-white/80 hover:text-white   backdrop-blur-md border border-white/10 z-10 hidden sm:flex "
+            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 z-10 hidden sm:flex active:scale-95 transition-all"
             aria-label="Previous image"
           >
-            <ChevronLeft className="w-6 h-6 sm:w-8 sm:h-8" />
+            <ChevronLeft className="w-6 h-6" strokeWidth={1.9} />
           </button>
 
           {/* Navigation Next */}
           <button
+            type="button"
             onClick={goToNext}
-            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 p-3 sm:p-4 bg-black/40 hover:bg-white/10 rounded-full text-white/80 hover:text-white   backdrop-blur-md border border-white/10 z-10 hidden sm:flex "
+            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 z-10 hidden sm:flex active:scale-95 transition-all"
             aria-label="Next image"
           >
-            <ChevronRight className="w-6 h-6 sm:w-8 sm:h-8" />
+            <ChevronRight className="w-6 h-6" strokeWidth={1.9} />
           </button>
 
           {/* Image Container */}
           <div
-            className="w-full h-full flex items-center justify-center p-4 sm:p-12 md:p-24 outline-none"
+            className="w-full h-full flex items-center justify-center p-4 sm:p-12 md:p-20 outline-none"
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
@@ -147,8 +153,8 @@ export function VideoGallery({ images }: VideoGalleryProps) {
             <img
               src={images[currentIndex]}
               alt={`Gallery view ${currentIndex + 1}`}
-              className="max-w-full max-h-full object-contain rounded-lg shadow-2xl  "
-              onClick={(e) => e.stopPropagation()} // Prevent closing when clicking the image
+              className="max-w-full max-h-full object-contain rounded-xl border border-neutral-800 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
             />
           </div>
         </div>

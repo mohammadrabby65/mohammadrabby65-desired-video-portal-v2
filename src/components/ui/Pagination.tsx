@@ -58,8 +58,8 @@ export function Pagination({ currentPage, totalPages }: PaginationProps) {
         tabIndex={currentPage <= 1 ? -1 : undefined}
         className={`min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition-colors border ${
           currentPage > 1
-            ? "bg-neutral-900 border-white/[0.08] text-white hover:bg-neutral-800 hover:border-white/15"
-            : "bg-neutral-900/40 border-white/[0.04] text-neutral-600 cursor-not-allowed pointer-events-none"
+            ? "bg-neutral-800 border-neutral-700 text-neutral-50 hover:bg-neutral-700"
+            : "bg-neutral-900 border-neutral-850 text-neutral-500 cursor-not-allowed pointer-events-none"
         }`}
       >
         Previous
@@ -75,8 +75,8 @@ export function Pagination({ currentPage, totalPages }: PaginationProps) {
               aria-current={currentPage === page ? "page" : undefined}
               className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] px-2.5 flex items-center justify-center rounded-xl text-xs sm:text-sm font-bold transition-colors border ${
                 currentPage === page
-                  ? "bg-primary border-primary text-white shadow-sm"
-                  : "bg-neutral-900 border-white/[0.08] text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                  ? "bg-primary hover:bg-primary-hover border-primary text-pure-white shadow-sm"
+                  : "bg-neutral-800 border-neutral-700 text-neutral-400 hover:bg-neutral-700 hover:text-neutral-50"
               }`}
             >
               {page}
@@ -99,8 +99,8 @@ export function Pagination({ currentPage, totalPages }: PaginationProps) {
         tabIndex={currentPage >= totalPages ? -1 : undefined}
         className={`min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition-colors border ${
           currentPage < totalPages
-            ? "bg-neutral-900 border-white/[0.08] text-white hover:bg-neutral-800 hover:border-white/15"
-            : "bg-neutral-900/40 border-white/[0.04] text-neutral-600 cursor-not-allowed pointer-events-none"
+            ? "bg-neutral-800 border-neutral-700 text-neutral-50 hover:bg-neutral-700"
+            : "bg-neutral-900 border-neutral-850 text-neutral-500 cursor-not-allowed pointer-events-none"
         }`}
       >
         Next

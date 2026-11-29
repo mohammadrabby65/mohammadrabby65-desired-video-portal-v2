@@ -5,9 +5,9 @@ import { useMemo } from "react";
 import { SEO } from "../components/seo/SEO";
 import { VideoCard } from "../components/ui/VideoCard";
 import { SkeletonCard } from "../components/ui/SkeletonCard";
-import { Helmet } from "react-helmet-async";
 import { usePaginationVideos, PaginationFilter } from "../hooks/useVideos";
 import { Pagination } from "../components/ui/Pagination";
+import { Tag as TagIcon } from "lucide-react";
 
 export function Tag() {
   const { slug } = useParams<{ slug: string }>();
@@ -59,24 +59,24 @@ export function Tag() {
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-        <div className="mb-8">
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 tracking-tight">
+        <div className="mb-8 border-b border-neutral-850 pb-4">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-neutral-50 mb-2 tracking-tight">
             #{tagTitle}
           </h1>
         </div>
 
         {isError ? (
-          <div className="text-center py-12">
-            <p className="text-red-500">
+          <div className="text-center py-12 bg-neutral-900 border border-neutral-700 rounded-2xl">
+            <p className="text-primary font-medium">
               Error loading videos. Please try again later.
             </p>
           </div>
         ) : !isLoading && videos.length === 0 ? (
-          <div className="text-center py-20 bg-neutral-900/30 rounded-2xl border border-neutral-800/50">
-            <div className="w-16 h-16 bg-neutral-800 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-2xl">🏷️</span>
+          <div className="text-center py-20 bg-neutral-900 rounded-2xl border border-neutral-700">
+            <div className="w-16 h-16 bg-neutral-800 border border-neutral-700 rounded-full flex items-center justify-center mx-auto mb-4">
+              <TagIcon className="w-7 h-7 text-neutral-400" strokeWidth={1.9} />
             </div>
-            <h2 className="text-xl font-semibold text-white mb-2">
+            <h2 className="text-xl font-semibold text-neutral-50 mb-2">
               No videos found
             </h2>
             <p className="text-neutral-400 max-w-md mx-auto">

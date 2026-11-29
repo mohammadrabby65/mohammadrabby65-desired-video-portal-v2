@@ -5,7 +5,7 @@ import { useState, useMemo } from "react";
 import { VideoCard } from "../components/ui/VideoCard";
 import { SkeletonCard } from "../components/ui/SkeletonCard";
 import { SEO } from "../components/seo/SEO";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LayoutGrid } from "lucide-react";
 import { usePaginationVideos, PaginationFilter, normalizeCategory } from "../hooks/useVideos";
 import { usePublicCategories } from "../hooks/useCategories";
 import { Pagination } from "../components/ui/Pagination";
@@ -109,20 +109,20 @@ export function Category() {
         <nav className="flex text-neutral-400 text-[13px] font-medium mb-6">
           <ol className="flex items-center space-x-2.5">
             <li>
-              <Link to="/" className="hover:text-white">
+              <Link to="/" className="hover:text-neutral-50 transition-colors">
                 Home
               </Link>
             </li>
-            <li className="text-neutral-600">/</li>
-            <li className="text-neutral-200 truncate" aria-current="page">
+            <li className="text-neutral-500">/</li>
+            <li className="text-neutral-50 truncate" aria-current="page">
               {categoryName}
             </li>
           </ol>
         </nav>
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-6">
+        <div className="mb-8 border-b border-neutral-850 pb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white capitalize tracking-tight">
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-neutral-50 capitalize tracking-tight">
                 {categoryName} Videos
               </h1>
             </div>
@@ -130,11 +130,11 @@ export function Category() {
             <div className="relative z-10">
               <button
                 onClick={() => setIsSortOpen(!isSortOpen)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800/80 rounded-full text-[13px] font-semibold text-neutral-300 hover:text-white w-full sm:w-auto justify-between group transition-colors"
+                className="flex items-center gap-2 px-5 py-2.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 rounded-full text-[13px] font-semibold text-neutral-50 w-full sm:w-auto justify-between group transition-colors"
               >
                 Sort by:{" "}
                 {SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label}
-                <ChevronDown className="w-4 h-4 text-neutral-400 group-hover:text-white" />
+                <ChevronDown className="w-4 h-4 text-neutral-400 group-hover:text-neutral-50" />
               </button>
               {isSortOpen && (
                 <>
@@ -142,7 +142,7 @@ export function Category() {
                     className="fixed inset-0 z-10"
                     onClick={() => setIsSortOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-full sm:w-56 bg-neutral-900 border border-neutral-800/80 rounded-xl shadow-lg z-20 py-1 origin-top-right">
+                  <div className="absolute right-0 mt-2 w-full sm:w-56 bg-neutral-900 border border-neutral-700 rounded-xl shadow-lg z-20 py-1 origin-top-right divide-y divide-neutral-850 overflow-hidden">
                     {SORT_OPTIONS.map((option) => (
                       <button
                         key={option.value}
@@ -150,10 +150,10 @@ export function Category() {
                           setSortBy(option.value);
                           setIsSortOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-2.5 text-sm font-medium rounded-xl ${
+                        className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors ${
                           sortBy === option.value
-                            ? "bg-primary/20 text-primary"
-                            : "text-neutral-300 hover:bg-neutral-800/80 hover:text-white"
+                            ? "bg-primary text-pure-white"
+                            : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-50"
                         }`}
                       >
                         {option.label}
@@ -172,17 +172,17 @@ export function Category() {
         </div>
 
         {isError && videos.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-red-500">
+          <div className="text-center py-12 bg-neutral-900 border border-neutral-700 rounded-2xl">
+            <p className="text-primary font-medium">
               Error loading videos. Please try again later.
             </p>
           </div>
         ) : !isLoading && !isCategoryPending && videos.length === 0 ? (
-          <div className="text-center py-20 bg-neutral-900/30 rounded-2xl border border-neutral-800/50">
-            <div className="w-16 h-16 bg-neutral-800 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-2xl">📭</span>
+          <div className="text-center py-20 bg-neutral-900 rounded-2xl border border-neutral-700">
+            <div className="w-16 h-16 bg-neutral-800 border border-neutral-700 rounded-full flex items-center justify-center mx-auto mb-4">
+              <LayoutGrid className="w-7 h-7 text-neutral-400" strokeWidth={1.9} />
             </div>
-            <h2 className="text-xl font-semibold text-white mb-2">
+            <h2 className="text-xl font-semibold text-neutral-50 mb-2">
               No videos found
             </h2>
             <p className="text-neutral-400 max-w-md mx-auto">

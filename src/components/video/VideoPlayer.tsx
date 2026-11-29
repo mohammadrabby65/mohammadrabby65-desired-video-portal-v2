@@ -809,34 +809,34 @@ export function VideoPlayer({
   return (
     <div
       ref={containerRef}
-      className="video-player-container relative w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-neutral-800 group"
+      className="video-player-container relative w-full aspect-video bg-black rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl border border-neutral-700 group"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onContextMenu={(e) => e.preventDefault()}
     >
       {error && (
         <div className="absolute inset-0 z-40 bg-neutral-950/95 flex flex-col items-center justify-center p-6 text-center backdrop-blur-md">
-          <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-3 text-red-500">
-            <AlertCircle className="w-7 h-7" />
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center mb-3 text-primary">
+            <AlertCircle className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={1.9} />
           </div>
-          <h3 className="text-white font-semibold text-base mb-1">
+          <h3 className="text-neutral-50 font-semibold text-sm sm:text-base mb-1">
             Playback Notice
           </h3>
-          <p className="text-neutral-400 text-xs sm:text-sm max-w-md mb-5">
+          <p className="text-neutral-400 text-xs sm:text-sm max-w-md mb-4 sm:mb-5">
             {error}
           </p>
           <button
             onClick={handleRetry}
-            className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-red-700 text-white rounded-full text-xs sm:text-sm font-semibold transition-all shadow-lg shadow-red-600/20 hover:scale-105 active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-pure-white rounded-full text-xs sm:text-sm font-semibold transition-all shadow-lg shadow-primary/20 active:scale-95 cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-4 h-4" strokeWidth={1.9} />
             <span>Retry Playback</span>
           </button>
         </div>
       )}
       {loading && !playError && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 z-10 backdrop-blur-sm transition-opacity duration-300" aria-label="Loading video">
-          <div className="relative flex items-center justify-center w-20 h-20 mb-6">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-neutral-950/85 z-10 backdrop-blur-xs transition-opacity duration-300" aria-label="Loading video">
+          <div className="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 mb-4 sm:mb-5">
             {/* Expanding Pulse Rings */}
             <div className="absolute inset-0 rounded-full border border-primary/60 animate-desired-ring-1"></div>
             <div className="absolute inset-0 rounded-full border border-primary/40 animate-desired-ring-2"></div>
@@ -846,16 +846,16 @@ export function VideoPlayer({
             <div className="absolute -inset-2 rounded-full border border-transparent border-t-primary/80 border-l-primary/30 animate-desired-spin"></div>
             
             {/* Center Play Emblem */}
-            <div className="relative w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(229,9,20,0.6)] animate-desired-glow">
-              <Play className="w-6 h-6 text-white fill-white ml-1" />
+            <div className="relative w-11 h-11 sm:w-12 sm:h-12 bg-primary rounded-full flex items-center justify-center shadow-[0_0_24px_rgba(229,9,36,0.55)] animate-desired-glow">
+              <Play className="w-5 h-5 sm:w-6 sm:h-6 text-pure-white fill-pure-white translate-x-0.5" strokeWidth={1.9} />
             </div>
           </div>
           
-          <div className="flex flex-col items-center gap-1.5">
-            <span className="text-white/90 text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase">
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-neutral-50/90 text-[10px] sm:text-xs font-bold tracking-[0.18em] uppercase">
               Loading Video
             </span>
-            <div className="flex gap-1 text-primary text-sm sm:text-base leading-none">
+            <div className="flex gap-1 text-primary text-sm leading-none">
               <span className="animate-desired-dot-1">•</span>
               <span className="animate-desired-dot-2">•</span>
               <span className="animate-desired-dot-3">•</span>
@@ -886,28 +886,28 @@ export function VideoPlayer({
 
       {showPoster && (
         <div
-          className="absolute inset-0 z-30 cursor-pointer group/poster overflow-hidden bg-neutral-900"
+          className="absolute inset-0 z-30 cursor-pointer group/poster overflow-hidden bg-neutral-950"
           onClick={handlePosterPlayClick}
         >
           {thumbnailUrl && (
             <img
               src={thumbnailUrl}
               alt="Video poster"
-              className="absolute inset-0 w-full h-full object-cover ease-out group-hover/poster:scale-105"
+              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover/poster:scale-[1.02]"
               referrerPolicy="no-referrer"
             />
           )}
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center scale-95 group-hover/poster:scale-100">
-            <div className="w-24 h-24 bg-primary/90 text-white rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(229,9,20,0.4)] group-hover/poster:bg-primary group-hover/poster:shadow-[0_0_60px_rgba(229,9,20,0.6)] backdrop-blur-md border border-white/20">
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <div className="w-15 h-15 sm:w-20 sm:h-20 bg-primary group-hover/poster:bg-primary-hover text-pure-white rounded-full flex items-center justify-center shadow-[0_8px_28px_rgba(229,9,36,0.5)] border border-pure-white/25 transition-all duration-200 group-hover/poster:scale-105 group-active/poster:scale-95">
               {isVastFetching ? (
-                <div className="w-10 h-10 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-7 h-7 sm:w-9 sm:h-9 border-3 border-pure-white border-t-transparent rounded-full animate-spin" />
               ) : (
-                <Play className="w-12 h-12 ml-2" fill="currentColor" />
+                <Play className="w-7 h-7 sm:w-9 sm:h-9 translate-x-0.5" fill="currentColor" strokeWidth={1.9} />
               )}
             </div>
             {playError && (
-              <div className="mt-6 px-6 py-2.5 bg-black/60 backdrop-blur-md text-white rounded-full font-medium border border-red-500/50 tracking-wide shadow-lg">
+              <div className="mt-4 sm:mt-5 px-4 sm:px-5 py-2 bg-neutral-950/90 backdrop-blur-md text-neutral-50 text-xs sm:text-sm rounded-full font-semibold border border-primary/50 tracking-wide shadow-lg">
                 Tap to Play Again
               </div>
             )}
@@ -1141,14 +1141,14 @@ export function VideoPlayer({
 
               {/* Active Playback / Scrub Fill */}
               <div
-                className="absolute top-0 left-0 h-full bg-primary rounded-full group-hover/progress:bg-red-500 pointer-events-none"
+                className="absolute top-0 left-0 h-full bg-primary rounded-full group-hover/progress:bg-primary-hover pointer-events-none"
                 style={{
                   width: `${playbackProgressPercent}%`,
                 }}
               >
                 {/* Seek Handle Thumb */}
                 <div
-                  className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_10px_rgba(0,0,0,0.6)] transition-transform duration-150 ${
+                  className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 bg-pure-white rounded-full shadow-[0_0_10px_rgba(0,0,0,0.6)] transition-transform duration-150 ${
                     isDragging || isHovering
                       ? "opacity-100 scale-100"
                       : "opacity-0 scale-50 group-hover/progress:opacity-100 group-hover/progress:scale-100"
@@ -1158,33 +1158,37 @@ export function VideoPlayer({
             </div>
 
             <div className="flex items-center justify-between mt-1 gap-2 flex-wrap">
-              <div className="flex items-center gap-4 sm:gap-6 flex-wrap sm:flex-nowrap">
+              <div className="flex items-center gap-3 sm:gap-5 flex-wrap sm:flex-nowrap">
                 <button
                   onClick={togglePlay}
-                  className="text-white hover:text-primary   focus:outline-none active:scale-90 hover:scale-110"
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                  className="text-neutral-50 hover:text-primary focus:outline-none active:scale-90 transition-transform"
                 >
                   {isPlaying ? (
                     <Pause
-                      className="w-6 h-6 sm:w-7 sm:h-7"
+                      className="w-5 h-5 sm:w-6 sm:h-6"
                       fill="currentColor"
+                      strokeWidth={1.9}
                     />
                   ) : (
                     <Play
-                      className="w-6 h-6 sm:w-7 sm:h-7"
+                      className="w-5 h-5 sm:w-6 sm:h-6"
                       fill="currentColor"
+                      strokeWidth={1.9}
                     />
                   )}
                 </button>
 
-                <div className="flex items-center gap-3 group/volume">
+                <div className="flex items-center gap-2.5 group/volume">
                   <button
                     onClick={toggleMute}
-                    className="text-white hover:text-primary   focus:outline-none active:scale-90 hover:scale-110"
+                    aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
+                    className="text-neutral-50 hover:text-primary focus:outline-none active:scale-90 transition-transform"
                   >
                     {isMuted || volume === 0 ? (
-                      <VolumeX className="w-5 h-5 sm:w-6 sm:h-6" />
+                      <VolumeX className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.9} />
                     ) : (
-                      <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
+                      <Volume2 className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.9} />
                     )}
                   </button>
                   <input
@@ -1194,46 +1198,49 @@ export function VideoPlayer({
                     step="0.05"
                     value={isMuted ? 0 : volume}
                     onChange={handleVolumeChange}
-                    className="w-0 group-hover/volume:w-20 sm:group-hover/volume:w-24   opacity-0 group-hover/volume:opacity-100 accent-primary h-1.5 cursor-pointer rounded-full bg-white/20"
+                    className="w-0 group-hover/volume:w-20 sm:group-hover/volume:w-24 opacity-0 group-hover/volume:opacity-100 accent-primary h-1.5 cursor-pointer rounded-full bg-white/20 transition-all"
                   />
                 </div>
 
-                <div className="text-white/90 text-xs sm:text-sm font-medium font-mono whitespace-nowrap tracking-wider">
-                  {formatTime(currentTime)}{" "}
-                  <span className="text-white/50 mx-1">/</span>{" "}
-                  {formatTime(duration)}
+                <div className="text-neutral-50/95 text-xs sm:text-[13px] font-semibold tabular-nums whitespace-nowrap tracking-wide">
+                  {formatTime(currentTime)}
+                  <span className="text-neutral-400 mx-1">/</span>
+                  <span className="text-neutral-300">{formatTime(duration)}</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 sm:gap-5 relative">
+              <div className="flex items-center gap-3.5 sm:gap-5 relative">
                 <button
                   onClick={togglePiP}
-                  className="text-white hover:text-primary   focus:outline-none active:scale-90 hover:scale-110"
+                  aria-label="Picture in Picture"
+                  className="text-neutral-50 hover:text-primary focus:outline-none active:scale-90 transition-transform"
                 >
-                  <PictureInPicture className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <PictureInPicture className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.9} />
                 </button>
 
                 <button
                   onClick={() => setShowSettings(!showSettings)}
-                  className={`text-white hover:text-primary   focus:outline-none active:scale-90 ${showSettings ? "rotate-90" : "hover:rotate-45"}`}
+                  aria-label="Playback settings"
+                  className={`text-neutral-50 hover:text-primary focus:outline-none active:scale-90 transition-transform ${showSettings ? "rotate-90 text-primary" : ""}`}
                 >
-                  <Settings className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <Settings className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.9} />
                 </button>
 
                 <button
                   onClick={toggleFullscreen}
-                  className="text-white hover:text-primary   focus:outline-none active:scale-90 hover:scale-110"
+                  aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  className="text-neutral-50 hover:text-primary focus:outline-none active:scale-90 transition-transform"
                 >
                   {isFullscreen ? (
-                    <Minimize className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <Minimize className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.9} />
                   ) : (
-                    <Maximize className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <Maximize className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.9} />
                   )}
                 </button>
 
                 {/* Settings Menu */}
                 {showSettings && (
-                  <div className="absolute bottom-full right-0 mb-5 bg-neutral-900/90 backdrop-blur-xl border border-neutral-700/50 rounded-2xl shadow-2xl p-3 min-w-[200px] text-sm z-20 origin-bottom-right  ">
+                  <div className="absolute bottom-full right-0 mb-5 bg-neutral-900/95 backdrop-blur-xl border border-neutral-700 rounded-2xl shadow-2xl p-3 min-w-[200px] text-sm z-20 origin-bottom-right">
                     <div className="mb-3">
                       <div className="text-neutral-400 text-[10px] font-bold px-3 mb-2 uppercase tracking-widest">
                         Playback Speed
@@ -1242,7 +1249,7 @@ export function VideoPlayer({
                         <button
                           key={rate}
                           onClick={() => changeSpeed(rate)}
-                          className={`w-full text-left px-4 py-2 rounded-xl   font-medium ${playbackRate === rate ? "bg-primary/20 text-primary" : "text-neutral-200 hover:bg-neutral-800/80 hover:text-white"}`}
+                          className={`w-full text-left px-4 py-2 rounded-xl font-medium transition-colors ${playbackRate === rate ? "bg-primary text-pure-white" : "text-neutral-50 hover:bg-neutral-800"}`}
                         >
                           {rate === 1 ? "Normal" : `${rate}x`}
                         </button>
@@ -1250,13 +1257,13 @@ export function VideoPlayer({
                     </div>
 
                     {hlsLevels.length > 0 && (
-                      <div className="pt-3 border-t border-neutral-800/60">
+                      <div className="pt-3 border-t border-neutral-850">
                         <div className="text-neutral-400 text-[10px] font-bold px-3 mb-2 uppercase tracking-widest">
                           Video Quality
                         </div>
                         <button
                           onClick={() => changeQuality(-1)}
-                          className={`w-full text-left px-4 py-2 rounded-xl   font-medium ${currentLevel === -1 ? "bg-primary/20 text-primary" : "text-neutral-200 hover:bg-neutral-800/80 hover:text-white"}`}
+                          className={`w-full text-left px-4 py-2 rounded-xl font-medium transition-colors ${currentLevel === -1 ? "bg-primary text-pure-white" : "text-neutral-50 hover:bg-neutral-800"}`}
                         >
                           Auto
                         </button>
@@ -1264,7 +1271,7 @@ export function VideoPlayer({
                           <button
                             key={index}
                             onClick={() => changeQuality(index)}
-                            className={`w-full text-left px-4 py-2 rounded-xl   font-medium ${currentLevel === index ? "bg-primary/20 text-primary" : "text-neutral-200 hover:bg-neutral-800/80 hover:text-white"}`}
+                            className={`w-full text-left px-4 py-2 rounded-xl font-medium transition-colors ${currentLevel === index ? "bg-primary text-pure-white" : "text-neutral-50 hover:bg-neutral-800"}`}
                           >
                             {level.height}p
                           </button>

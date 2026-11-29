@@ -10,14 +10,23 @@
   --color-neutral-600: var(--neutral-600);
   --color-neutral-700: var(--neutral-700);
   --color-neutral-800: var(--neutral-800);
+  --color-neutral-850: var(--neutral-850);
   --color-neutral-900: var(--neutral-900);
   --color-neutral-950: var(--neutral-950);
-  
+
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-accent: var(--accent);
-  
+
+  --color-surface-main: var(--bg-main);
+  --color-surface-header: var(--bg-header);
+  --color-surface-card: var(--bg-card);
+  --color-surface-elevated: var(--bg-elevated);
+  --color-border-main: var(--border-main);
+  --color-divider-subtle: var(--divider-subtle);
+
   --color-white: var(--color-text-white);
-  --color-pure-white: #ffffff;
+  --color-pure-white: #FFFFFF;
 }
 
 @layer utilities {
@@ -31,58 +40,84 @@
 }
 
 :root, :root.dark {
-  /* Premium Streaming Dark Theme Colors */
-  --neutral-50: #ffffff;
-  --neutral-100: #fafafa;
-  --neutral-200: #f5f5f5;
-  --neutral-300: #e5e5e5;
-  --neutral-400: #AFAFAF; /* Secondary Text */
-  --neutral-500: #737373;
-  --neutral-600: #525252;
-  --neutral-700: #262626;
-  --neutral-800: rgba(255, 255, 255, 0.08); /* Borders / Hover */
-  --neutral-900: #141417; /* Cards */
-  --neutral-950: #0B0B0D; /* Background */
-  --color-text-white: #ffffff;
-  --primary: #E50914;
-  --accent: #FF3D47;
+  /* DesiredHub Official Dark Luxury Color System Tokens */
+  --bg-main: #101014;
+  --bg-header: #101014;
+  --bg-card: #19191F;
+  --bg-elevated: #22222A;
+  --primary: #E50924;
+  --primary-hover: #C9001B;
+  --accent: #C9001B;
+  --text-main: #F5F5F7;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --border-main: #303038;
+  --divider-subtle: #27272F;
+
+  /* Mapped Neutral & Theme Scale */
+  --neutral-50: #F5F5F7; /* Main Text */
+  --neutral-100: #F5F5F7; /* Main Text */
+  --neutral-200: #E4E4E7;
+  --neutral-300: #D4D4D8;
+  --neutral-400: #A1A1AA; /* Secondary Text */
+  --neutral-500: #71717A; /* Muted Text */
+  --neutral-600: #52525B;
+  --neutral-700: #303038; /* Border */
+  --neutral-800: #22222A; /* Elevated Surface */
+  --neutral-850: #27272F; /* Subtle Divider */
+  --neutral-900: #19191F; /* Card Background */
+  --neutral-950: #101014; /* Main & Header Background */
+  --color-text-white: #F5F5F7;
 }
 
 :root.light {
   /* Clean Streaming Light Theme Colors */
+  --bg-main: #f9fafb;
+  --bg-header: #f9fafb;
+  --bg-card: #ffffff;
+  --bg-elevated: #f3f4f6;
+  --primary: #E50924;
+  --primary-hover: #C9001B;
+  --accent: #C9001B;
+  --text-main: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --border-main: #e5e7eb;
+  --divider-subtle: #e5e7eb;
+
   --neutral-950: #f9fafb; /* Background */
   --neutral-900: #ffffff; /* Cards */
-  --neutral-800: rgba(0, 0, 0, 0.08); /* Borders / Hover */
-  --neutral-700: #e5e7eb;
+  --neutral-850: #e5e7eb; /* Subtle Divider */
+  --neutral-800: #f3f4f6; /* Elevated Surface */
+  --neutral-700: #e5e7eb; /* Border */
   --neutral-600: #d1d5db;
-  --neutral-500: #9ca3af;
+  --neutral-500: #9ca3af; /* Muted Text */
   --neutral-400: #4b5563; /* Secondary Text */
   --neutral-300: #374151;
   --neutral-200: #1f2937;
   --neutral-100: #111827;
   --neutral-50: #030712;
   --color-text-white: #111827; /* Dark text for light mode */
-  --primary: #E50914;
-  --accent: #FF3D47;
 }
 
-/* Force the video player to always render in its intended dark theme, preserving high contrast controls and dark overlay styling regardless of the website light/dark theme switch */
+/* Force the video player to always render in its intended Dark Luxury theme */
 video,
 .video-player-container {
   color-scheme: dark !important;
-  --neutral-50: #fafafa !important;
-  --neutral-100: #f5f5f5 !important;
-  --neutral-200: #e5e5e5 !important;
-  --neutral-300: #d4d4d4 !important;
-  --neutral-400: #a3a3a3 !important;
-  --neutral-500: #737373 !important;
-  --neutral-600: #525252 !important;
-  --neutral-700: #404040 !important;
-  --neutral-800: #262626 !important;
-  --neutral-900: #171717 !important;
-  --neutral-950: #0a0a0a !important;
-  --color-text-white: #ffffff !important;
-  --color-white: #ffffff !important;
+  --neutral-50: #F5F5F7 !important;
+  --neutral-100: #F5F5F7 !important;
+  --neutral-200: #E4E4E7 !important;
+  --neutral-300: #D4D4D8 !important;
+  --neutral-400: #A1A1AA !important;
+  --neutral-500: #71717A !important;
+  --neutral-600: #52525B !important;
+  --neutral-700: #303038 !important;
+  --neutral-800: #22222A !important;
+  --neutral-850: #27272F !important;
+  --neutral-900: #19191F !important;
+  --neutral-950: #101014 !important;
+  --color-text-white: #F5F5F7 !important;
+  --color-white: #F5F5F7 !important;
 }
 
 html, body {
@@ -103,8 +138,8 @@ html, body {
 }
 
 ::selection {
-  background: rgba(229, 9, 20, 0.3);
-  color: #fff;
+  background: rgba(229, 9, 36, 0.3);
+  color: #FFFFFF;
 }
 
 @keyframes desired-ring-pulse {
@@ -114,7 +149,7 @@ html, body {
 
 @keyframes desired-glow-pulse {
   0%, 100% { opacity: 0.7; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(229,9,20,0.8)); }
+  50% { opacity: 1; transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(229, 9, 36, 0.8)); }
 }
 
 @keyframes desired-slow-spin {
@@ -167,4 +202,16 @@ html, body {
   color: transparent;
   font-size: 0;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 

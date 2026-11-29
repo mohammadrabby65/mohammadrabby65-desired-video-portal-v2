@@ -52,7 +52,7 @@ export function Categories() {
       </Helmet>
 
       <div className="container mx-auto px-4">
-        <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-8 tracking-tight">
+        <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-neutral-50 mb-8 tracking-tight">
           Categories
         </h1>
 
@@ -61,15 +61,15 @@ export function Categories() {
             {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="aspect-[4/3] rounded-2xl bg-neutral-900 "
+                className="aspect-[4/3] rounded-2xl bg-neutral-900 border border-neutral-700 animate-pulse"
               />
             ))}
           </div>
         ) : error ? (
-          <div>Error: {error.message}</div>
+          <div className="text-primary font-medium">Error: {error.message}</div>
         ) : categories?.length === 0 ? (
-          <div className="text-center py-20 bg-neutral-900/30 rounded-2xl border border-neutral-800/50">
-            <h2 className="text-xl font-semibold text-white mb-2">
+          <div className="text-center py-20 bg-neutral-900 rounded-2xl border border-neutral-700">
+            <h2 className="text-xl font-semibold text-neutral-50 mb-2">
               No categories found
             </h2>
           </div>
@@ -79,14 +79,14 @@ export function Categories() {
               <Link
                 key={cat.id}
                 to={`/category/${cat.slug}`}
-                className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-900/60 border border-neutral-800/60 hover:border-neutral-700   shadow-sm hover:shadow-md block "
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-700 hover:border-primary/50 transition-all shadow-sm hover:shadow-md block"
               >
                 {cat.thumbnailUrl ? (
                   <img
                     src={cat.thumbnailUrl}
                     alt={cat.name}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover   group-"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
                   <div className="absolute inset-0 w-full h-full bg-neutral-800 flex items-center justify-center">
@@ -96,14 +96,13 @@ export function Categories() {
                   </div>
                 )}
 
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-
-                {/* Content */}
-                <div className="absolute inset-x-0 bottom-0 p-4">
-                  <h3 className="text-white font-bold text-lg mb-1 drop-shadow-md group-hover:text-primary ">
-                    {cat.name}
-                  </h3>
+                {/* Bottom Label Pill */}
+                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                  <div className="inline-block bg-neutral-950/90 backdrop-blur-xs border border-neutral-700 px-3 py-1 rounded-lg">
+                    <h3 className="text-neutral-50 font-bold text-sm sm:text-base group-hover:text-primary transition-colors">
+                      {cat.name}
+                    </h3>
+                  </div>
                 </div>
               </Link>
             ))}

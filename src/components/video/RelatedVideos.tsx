@@ -3,6 +3,7 @@ import { PromoWidget } from "../widgets/PromoWidget";
 import { useRelatedVideos } from "../../hooks/useVideos";
 import { VideoCard } from "../ui/VideoCard";
 import { SkeletonCard } from "../ui/SkeletonCard";
+import { Play } from "lucide-react";
 
 interface RelatedVideosProps {
   videoId: string;
@@ -22,15 +23,15 @@ export const RelatedVideos = memo(function RelatedVideos({
   const title = "Related Videos";
 
   return (
-    <div className="w-full">
-      <div className="mb-6">
-        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          {title}
-        </h3>
-        <div className="h-1 w-10 bg-primary rounded-full mt-2 opacity-90 shadow-[0_0_10px_rgba(229,9,20,0.5)]" />
+    <section aria-label="Related Videos" className="w-full">
+      <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-5 pb-2.5 sm:pb-3 border-b border-neutral-850">
+        <h2 className="text-base sm:text-xl font-bold text-neutral-50 flex items-center gap-2 tracking-tight">
+          <Play className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-primary fill-primary shrink-0" strokeWidth={1.9} />
+          <span>{title}</span>
+        </h2>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 lg:gap-5 min-w-0 w-full">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-2 gap-2.5 sm:gap-4 min-w-0 w-full">
         {isLoading
           ? Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
           : displayVideos.map((video, index) => (
@@ -47,22 +48,23 @@ export const RelatedVideos = memo(function RelatedVideos({
       </div>
 
       {hasNextPage && (
-        <div className="mt-8 sm:mt-10 text-center">
+        <div className="mt-6 sm:mt-8 text-center">
           <button
+            type="button"
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
-            className="px-10 py-3.5 bg-primary/90 hover:bg-primary text-white font-medium tracking-wide rounded-full disabled:opacity-50 shadow-[0_4px_14px_0_rgba(229,9,20,0.3)]"
+            className="h-10 sm:h-11 px-8 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-600 text-neutral-50 text-xs sm:text-sm font-semibold tracking-wide rounded-full transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             {isFetchingNextPage ? (
               <span className="flex items-center justify-center gap-2">
                 Loading...
               </span>
             ) : (
-              "See More"
+              "See More Videos"
             )}
           </button>
         </div>
       )}
-    </div>
+    </section>
   );
 });

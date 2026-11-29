@@ -8,8 +8,8 @@ export function Compliance2257() {
         description="View the 18 U.S.C. 2257 record-keeping compliance declaration for DesiredHub confirming all models depicted are of legal age."
         exactTitle={true}
       />
-      <div className="prose prose-invert max-w-none prose-headings:text-white prose-p:text-neutral-300 prose-a:text-red-500 hover:prose-a:text-red-400">
-        <h1 className="text-3xl md:text-4xl font-bold mb-8">
+      <div className="prose prose-invert max-w-none prose-headings:text-neutral-50 prose-p:text-neutral-400 prose-a:text-primary hover:prose-a:text-primary-hover">
+        <h1 className="text-3xl md:text-4xl font-bold mb-8 text-neutral-50">
           18 U.S.C. § 2257 Record-Keeping Requirements Compliance Statement
         </h1>
 

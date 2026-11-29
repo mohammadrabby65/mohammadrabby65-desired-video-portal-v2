@@ -2,7 +2,7 @@ import React, { memo } from "react";
 import { Link } from "react-router-dom";
 import { VideoPost } from "../../types";
 import { formatTimeAgo } from "../../lib/utils";
-import { Play } from "lucide-react";
+import { Play, Clock, Eye } from "lucide-react";
 import Hls from "hls.js";
 import { useVote } from "../../hooks/useVote";
 
@@ -683,14 +683,14 @@ export const VideoCard = memo(function VideoCard({
   return (
     <Link
       to={"/video/" + video.slug}
-      className="group flex flex-col gap-1 sm:gap-2.5 min-w-0 focus:outline-none"
+      className="group flex flex-col gap-1.5 sm:gap-2.5 min-w-0 focus:outline-none sm:hover:-translate-y-0.5 transition-transform duration-200"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onClick={() => enablePreview && handleStopPreview(false)}
     >
       <div
         ref={containerRef}
-        className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-neutral-900 border border-white/[0.08] isolate group-hover:border-white/20 group-focus-visible:ring-2 group-focus-visible:ring-primary transition-all duration-200"
+        className="relative aspect-video rounded-xl overflow-hidden bg-neutral-900 border border-neutral-700 isolate group-hover:border-neutral-600 group-focus-visible:ring-2 group-focus-visible:ring-primary/60 transition-all duration-200"
       >
         {isPreviewing && video.videoUrl && (
           <VideoPreview
@@ -710,12 +710,12 @@ export const VideoCard = memo(function VideoCard({
             width="600"
             height="338"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-center rounded-lg sm:rounded-xl group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+            className="w-full h-full object-cover object-center rounded-xl group-hover:scale-[1.03] transition-transform duration-500 ease-out"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-neutral-900 via-neutral-900 to-neutral-800 text-neutral-500 gap-1.5 p-2 sm:p-3 text-center">
-            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center">
-              <Play className="w-3 h-3 sm:w-4 sm:h-4 text-neutral-400 fill-neutral-400 translate-x-0.5" />
+          <div className="w-full h-full flex flex-col items-center justify-center bg-neutral-900 text-neutral-500 gap-1.5 p-2 sm:p-3 text-center">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center">
+              <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-400 fill-neutral-400 translate-x-0.5" strokeWidth={1.9} />
             </div>
             <span className="text-[10px] sm:text-[11px] font-medium text-neutral-400 line-clamp-1 max-w-full px-1.5 sm:px-2">
               {video.title}
@@ -723,20 +723,18 @@ export const VideoCard = memo(function VideoCard({
           </div>
         )}
 
-        {/* Subtle bottom vignette for badge legibility */}
-        <div className="absolute inset-x-0 bottom-0 h-9 sm:h-12 bg-gradient-to-t from-black/65 to-transparent pointer-events-none z-10" />
-
         {/* Play Button Overlay (Desktop hover only, hidden on mobile touch) */}
         <div className="absolute inset-0 hidden sm:flex items-center justify-center opacity-0 sm:group-hover:opacity-100 z-30 transition-opacity duration-200 pointer-events-none">
-          <div className="bg-black/65 backdrop-blur-md rounded-full p-3 border border-white/15 shadow-lg transform scale-95 group-hover:scale-100 transition-transform duration-200">
-            <Play className="w-5 h-5 text-white fill-white translate-x-0.5" />
+          <div className="w-11 h-11 rounded-full bg-primary/95 backdrop-blur-md border border-primary text-pure-white flex items-center justify-center shadow-lg transform scale-95 group-hover:scale-100 transition-transform duration-200">
+            <Play className="w-5 h-5 text-pure-white fill-pure-white translate-x-0.5" strokeWidth={1.9} />
           </div>
         </div>
 
         {/* Duration Badge */}
         {video.duration && (
-          <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 z-30 bg-black/85 backdrop-blur-xs px-1.5 py-0.5 rounded text-[9.5px] sm:text-[11px] font-semibold text-white tracking-wide tabular-nums border border-white/[0.08]">
-            {video.duration}
+          <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 z-30 bg-neutral-950/90 backdrop-blur-xs px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold text-neutral-50 tracking-wide tabular-nums border border-neutral-700 inline-flex items-center gap-1">
+            <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-neutral-400 shrink-0" strokeWidth={1.9} />
+            <span>{video.duration}</span>
           </div>
         )}
 
@@ -746,7 +744,7 @@ export const VideoCard = memo(function VideoCard({
             {Array.from(new Set(video.badges)).map((badge) => (
               <div
                 key={badge}
-                className="bg-primary px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold text-white tracking-wider uppercase shadow-sm"
+                className="bg-primary px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold text-pure-white tracking-wider uppercase shadow-sm"
               >
                 {badge}
               </div>
@@ -755,32 +753,35 @@ export const VideoCard = memo(function VideoCard({
         )}
         {/* Quality Badge */}
         {video.quality && (
-          <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-30 bg-black/75 backdrop-blur-md border border-white/15 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold text-white tracking-wider uppercase">
+          <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-30 bg-neutral-950/90 backdrop-blur-md border border-neutral-700 px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold text-neutral-50 tracking-wider uppercase">
             {video.quality}
           </div>
         )}
       </div>
 
       {/* Typography & Metadata */}
-      <div className="flex flex-col px-0.5 min-w-0 w-full gap-0.5 sm:gap-1">
+      <div className="flex flex-col px-0.5 min-w-0 w-full gap-1">
         <h3
           title={video.title}
-          className="text-[12.5px] sm:text-[15px] font-semibold text-neutral-100 line-clamp-2 leading-[1.28] sm:leading-[1.35] group-hover:text-primary break-words transition-colors"
+          className="text-[13px] sm:text-[15px] font-semibold text-neutral-50 line-clamp-2 leading-[1.34] sm:leading-[1.36] group-hover:text-primary break-words transition-colors"
         >
           {video.title}
         </h3>
-        <div className="flex flex-wrap items-center text-[10.5px] sm:text-xs text-neutral-400 font-medium gap-x-1 sm:gap-x-1.5 gap-y-0.5 tabular-nums">
-          <span>{formatTimeAgo(video.publishedAt)}</span>
+        <div className="flex flex-wrap items-center text-[11px] sm:text-xs text-neutral-400 font-medium gap-x-1.5 gap-y-0.5 tabular-nums">
           {video.views !== undefined && (
-            <>
-              <span className="text-neutral-600" aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1 text-neutral-400">
+              <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-neutral-500 shrink-0" strokeWidth={1.9} />
               <span>{video.views.toLocaleString()} views</span>
-            </>
+            </span>
           )}
+          {video.views !== undefined && video.publishedAt && (
+            <span className="text-neutral-500" aria-hidden="true">·</span>
+          )}
+          {video.publishedAt && <span>{formatTimeAgo(video.publishedAt)}</span>}
           {likePercentage !== null && (
             <>
-              <span className="text-neutral-600" aria-hidden="true">·</span>
-              <span className="text-neutral-300">{likePercentage}%</span>
+              <span className="text-neutral-500" aria-hidden="true">·</span>
+              <span className="text-neutral-400">{likePercentage}%</span>
             </>
           )}
         </div>
