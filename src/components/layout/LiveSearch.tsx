@@ -207,20 +207,20 @@ export function LiveSearch({ isMobileOpen = false, onMobileToggle }: LiveSearchP
         onClick={() =>
           onMobileToggle ? onMobileToggle(!isMobileOpen) : navigate("/search")
         }
-        className="md:hidden h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-full bg-neutral-800 hover:bg-neutral-700 active:scale-95 border border-neutral-700 hover:border-neutral-600 text-neutral-50 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 cursor-pointer"
+        className="md:hidden h-9 w-9 sm:h-10 sm:w-10 inline-flex items-center justify-center rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-700 active:scale-95 border border-neutral-700 text-neutral-50 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 cursor-pointer"
         aria-label={isMobileOpen ? "Close search" : "Open search"}
         aria-expanded={isMobileOpen}
       >
         {isMobileOpen ? (
-          <X className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50" strokeWidth={1.9} />
+          <X className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50 shrink-0" strokeWidth={1.9} />
         ) : (
-          <SearchIcon className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50" strokeWidth={1.9} />
+          <SearchIcon className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50 shrink-0" strokeWidth={1.9} />
         )}
       </button>
 
       {/* Mobile Expandable Search Bar Row + Autocomplete Dropdown */}
       {isMobileOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-neutral-950/95 backdrop-blur-xl border-b border-neutral-850 px-3.5 py-2.5 z-50 shadow-xl">
+        <div className="md:hidden absolute top-full left-0 right-0 bg-neutral-950 border-b border-neutral-700/80 px-3 py-2.5 z-50 shadow-xl">
           <form
             onSubmit={handleSubmit}
             role="search"

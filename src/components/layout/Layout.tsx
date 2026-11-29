@@ -43,38 +43,38 @@ export function Layout() {
       <ExoClickInPagePush />
       <ExoClickPopunder />
       <ExoClickVideoSlider />
-      <header className="sticky top-0 z-50 bg-neutral-950/95 backdrop-blur-xl border-b border-neutral-850">
-        <div className="container mx-auto px-3 sm:px-6 lg:px-8 h-13 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-6 relative">
-          {/* Left Zone: Drawer Trigger & Brand Mark */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
+      <header className="sticky top-0 z-50 bg-neutral-950 border-b border-neutral-700/80">
+        <div className="container mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 relative">
+          {/* Left Zone: Hamburger Button & Brand Logo */}
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={() => setIsSidebarOpen(true)}
-              className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center bg-neutral-800 hover:bg-neutral-700 active:scale-95 border border-neutral-700 hover:border-neutral-600 text-neutral-50 rounded-full transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 cursor-pointer"
+              className="h-9 w-9 sm:h-10 sm:w-10 inline-flex items-center justify-center rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-700 active:scale-95 border border-neutral-700 text-neutral-50 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 cursor-pointer"
               aria-label="Open categories menu"
             >
-              <Menu className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50" strokeWidth={1.9} />
+              <Menu className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-neutral-50 shrink-0" strokeWidth={1.9} />
             </button>
             <Link
               to="/"
-              className="flex items-center min-w-0 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-0.5"
+              className="inline-flex items-center min-w-0 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
             >
               <img
                 src="https://i.ibb.co.com/ZzT2wvV0/Header-Logo-White-Version.png"
                 alt="DesiredHub"
-                className="h-7 sm:h-9 md:h-10 w-auto max-w-[138px] sm:max-w-[175px] object-contain dark:hidden"
+                className="h-[26px] sm:h-8 md:h-9 w-auto max-w-[132px] sm:max-w-[168px] object-contain object-left block dark:hidden"
                 referrerPolicy="no-referrer"
               />
               <img
                 src="https://i.ibb.co.com/SwNGJTLW/Header-Logo-black-Version.png"
                 alt="DesiredHub"
-                className="h-7 sm:h-9 md:h-10 w-auto max-w-[138px] sm:max-w-[175px] object-contain hidden dark:block"
+                className="h-[26px] sm:h-8 md:h-9 w-auto max-w-[132px] sm:max-w-[168px] object-contain object-left hidden dark:block"
                 referrerPolicy="no-referrer"
               />
             </Link>
           </div>
 
-          {/* Center & Right Zones: Search & Random Action */}
+          {/* Right Zone: Search & Action Buttons */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <LiveSearch
               isMobileOpen={isMobileSearchOpen}
@@ -86,7 +86,7 @@ export function Layout() {
               disabled={isNavigatingRandom}
               title="Watch a Random Video"
               aria-label="Watch a Random Video"
-              className="h-9 w-9 sm:h-10 sm:w-auto sm:px-3.5 flex items-center justify-center gap-2 rounded-full bg-neutral-800 hover:bg-neutral-700 active:scale-95 border border-neutral-700 hover:border-neutral-600 text-neutral-50 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 cursor-pointer"
+              className="h-9 w-9 sm:h-10 sm:w-10 lg:w-auto lg:px-3.5 inline-flex items-center justify-center gap-2 rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-700 active:scale-95 border border-neutral-700 text-neutral-50 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 cursor-pointer"
             >
               <Dices
                 className={`w-[18px] h-[18px] sm:w-5 sm:h-5 text-primary shrink-0 ${
