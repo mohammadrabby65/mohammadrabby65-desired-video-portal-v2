@@ -214,15 +214,16 @@ export function Promotions() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-white font-medium">
-                  ExoClick Popunder — Zone {EXOCLICK_CONFIG.popunder.zoneId}
+                  ExoClick Mobile Popunder — Zone {EXOCLICK_CONFIG.popunder.zoneId}
                 </h3>
                 <p className="text-neutral-400 text-sm">
                   {EXOCLICK_CONFIG.popunder.name} — Zone ID:{" "}
                   <code className="font-mono text-neutral-300">
                     {EXOCLICK_CONFIG.popunder.zoneId}
                   </code>{" "}
-                  (Capping: {EXOCLICK_CONFIG.popunder.frequencyCount}/
-                  {EXOCLICK_CONFIG.popunder.frequencyPeriodMinutes}m, default OFF)
+                  (Mobile only · Video &amp; Category pages · Homepage excluded · Capping:{" "}
+                  {EXOCLICK_CONFIG.popunder.frequencyCount}/
+                  {EXOCLICK_CONFIG.popunder.frequencyPeriodMinutes}m)
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">

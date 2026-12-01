@@ -48,15 +48,28 @@ export const EXOCLICK_CONFIG = {
     insClassName: "eas6a97888e42",
   },
 
-  /** Zone 4: DH Popunder (Official Inline popMagic Vendor Script) */
+  /** Zone 4: DH Mobile Popunder (Official Inline popMagic Vendor Script — Zone 6112690) */
   popunder: {
-    name: "DH Popunder",
+    name: "DH Mobile Popunder",
     zoneId: "6112690",
     idzone: 6112690,
     adsHost: "a.pemsrv.com",
     syndicationHost: "s.pemsrv.com",
     frequencyCount: 2,
     frequencyPeriodMinutes: 60,
+    mobileOnly: true,
+    maxMobileViewportWidthPx: 767,
+    allowedRoutePrefixes: ["/video/", "/category/", "/categories", "/tag/"],
+    excludedExactRoutes: [
+      "/",
+      "/login",
+      "/admin",
+      "/admin/login",
+      "/dmca",
+      "/2257",
+      "/privacy-policy",
+    ],
+    excludedRoutePrefixes: ["/admin", "/login", "/auth", "/page/"],
   },
 
   /** Zone 5: DH Video Slider */
@@ -67,12 +80,118 @@ export const EXOCLICK_CONFIG = {
   },
 } as const;
 
+/**
+ * Evaluates whether the current client device is a supported mobile phone.
+ * Excludes desktop viewports (>= 768px) and tablet user-agents (iPad, Android tablets, etc.).
+ */
+export function isSupportedMobileDevice(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return false;
+  }
+
+  const ua = navigator.userAgent || "";
+  // Explicitly exclude tablets (iPad, PlayBook, Silk, generic Tablet, or Android without 'Mobile')
+  if (/iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua)) {
+    return false;
+  }
+
+  const maxMobileWidth = EXOCLICK_CONFIG.popunder.maxMobileViewportWidthPx;
+  return window.matchMedia(`(max-width: ${maxMobileWidth}px)`).matches;
+}
+
+/**
+ * Evaluates whether the current route is eligible for the ExoClick Mobile Popunder (Zone 6112690).
+ *
+ * Enabled only on public video and category/tag listing pages.
+ * Strictly excluded on:
+ * - Homepage ("/") and pagination aliases ("/page/*")
+ * - Admin dashboard and admin routes ("/admin", "/admin/*")
+ * - Login and authentication pages ("/admin/login", "/login", "/auth/*")
+ * - Legal/compliance and utility routes
+ */
+export function isExoClickPopunderEligiblePath(pathname: string): boolean {
+  if (!pathname || typeof pathname !== "string") {
+    return false;
+  }
+
+  const normalized =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1).toLowerCase()
+      : pathname.toLowerCase();
+
+  // Strict exact-route exclusions (including Homepage "/")
+  if (
+    (EXOCLICK_CONFIG.popunder.excludedExactRoutes as readonly string[]).includes(
+      normalized
+    )
+  ) {
+    return false;
+  }
+
+  // Strict prefix exclusions (admin, login, auth, homepage pagination)
+  for (const prefix of EXOCLICK_CONFIG.popunder.excludedRoutePrefixes) {
+    const cleanPrefix = prefix.endsWith("/") ? prefix.slice(0, -1) : prefix;
+    if (
+      normalized === cleanPrefix ||
+      normalized.startsWith(`${cleanPrefix}/`)
+    ) {
+      return false;
+    }
+  }
+
+  // Eligible public video and category pages
+  if (normalized.startsWith("/video/") && normalized.length > "/video/".length) {
+    return true;
+  }
+  if (
+    normalized.startsWith("/category/") &&
+    normalized.length > "/category/".length
+  ) {
+    return true;
+  }
+  if (normalized === "/categories") {
+    return true;
+  }
+  if (normalized.startsWith("/tag/") && normalized.length > "/tag/".length) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Checks whether an age-verification screen or modal gate is currently active and uncompleted.
+ */
+export function isAgeVerificationGateActive(pathname?: string): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return false;
+  }
+
+  if (pathname && pathname.toLowerCase().startsWith("/age-verification")) {
+    return true;
+  }
+
+  const win = window as any;
+  if (
+    win.__AGE_VERIFICATION_ACTIVE__ === true ||
+    win.__AGE_VERIFICATION_PENDING__ === true ||
+    win.__AGE_GATE_OPEN__ === true
+  ) {
+    return true;
+  }
+
+  const activeGateEl = document.querySelector(
+    '[data-age-verification="active"], [data-age-gate="open"], #age-verification-modal, .age-verification-modal'
+  );
+  return Boolean(activeGateEl);
+}
+
 export interface AdvertisementSettingsData {
   // Preserved Adsterra settings
   socialBarEnabled: boolean;
   popunderEnabled: boolean;
   nativeBannerEnabled: boolean;
-  // ExoClick zone controls (Zones 1-3 and Zone 5 Video Slider default true; Zone 4 Popunder defaults false)
+  // ExoClick zone controls (Zones 1-5 default true; each independently manageable)
   exoMobileBannerEnabled: boolean;
   exoInStreamVastEnabled: boolean;
   exoInPagePushEnabled: boolean;
@@ -87,7 +206,7 @@ export const DEFAULT_ADVERTISEMENT_SETTINGS: AdvertisementSettingsData = {
   exoMobileBannerEnabled: true,
   exoInStreamVastEnabled: true,
   exoInPagePushEnabled: true,
-  exoPopunderEnabled: false,
+  exoPopunderEnabled: true,
   exoVideoSliderEnabled: true,
 };
 
@@ -117,7 +236,7 @@ export function normalizeAdvertisementSettings(
     exoPopunderEnabled:
       typeof raw?.exoPopunderEnabled === "boolean"
         ? raw.exoPopunderEnabled
-        : false,
+        : true,
     exoVideoSliderEnabled:
       typeof raw?.exoVideoSliderEnabled === "boolean"
         ? raw.exoVideoSliderEnabled
