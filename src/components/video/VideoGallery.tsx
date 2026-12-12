@@ -95,6 +95,7 @@ export function VideoGallery({ images }: VideoGalleryProps) {
               alt={`Gallery image ${idx + 1}`}
               loading="lazy"
               decoding="async"
+              referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
             />
             <div className="absolute bottom-2 right-2 z-10 bg-neutral-950/85 backdrop-blur-xs border border-neutral-700 px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-neutral-300 tabular-nums opacity-90 group-hover:text-neutral-50 transition-colors">
@@ -106,7 +107,12 @@ export function VideoGallery({ images }: VideoGalleryProps) {
 
       {/* Lightbox */}
       {lightboxOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/95 backdrop-blur-xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image gallery lightbox"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/95 backdrop-blur-xl"
+        >
           {/* Header */}
           <div className="absolute top-0 inset-x-0 p-4 sm:p-6 flex items-center justify-between z-10">
             <div className="text-neutral-50 font-semibold text-xs sm:text-sm tabular-nums bg-neutral-900/90 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-neutral-700">
@@ -115,7 +121,7 @@ export function VideoGallery({ images }: VideoGalleryProps) {
             <button
               type="button"
               onClick={closeLightbox}
-              className="w-10 h-10 flex items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 active:scale-95 transition-all"
+              className="w-11 h-11 flex items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Close lightbox"
             >
               <X className="w-5 h-5" strokeWidth={1.9} />
@@ -123,28 +129,32 @@ export function VideoGallery({ images }: VideoGalleryProps) {
           </div>
 
           {/* Navigation Prev */}
-          <button
-            type="button"
-            onClick={goToPrev}
-            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 z-10 hidden sm:flex active:scale-95 transition-all"
-            aria-label="Previous image"
-          >
-            <ChevronLeft className="w-6 h-6" strokeWidth={1.9} />
-          </button>
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={goToPrev}
+              className="absolute left-2 sm:left-8 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 z-10 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.9} />
+            </button>
+          )}
 
           {/* Navigation Next */}
-          <button
-            type="button"
-            onClick={goToNext}
-            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 z-10 hidden sm:flex active:scale-95 transition-all"
-            aria-label="Next image"
-          >
-            <ChevronRight className="w-6 h-6" strokeWidth={1.9} />
-          </button>
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={goToNext}
+              className="absolute right-2 sm:right-8 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-neutral-900/90 hover:bg-neutral-800 rounded-full text-neutral-300 hover:text-neutral-50 backdrop-blur-md border border-neutral-700 z-10 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.9} />
+            </button>
+          )}
 
           {/* Image Container */}
           <div
-            className="w-full h-full flex items-center justify-center p-4 sm:p-12 md:p-20 outline-none"
+            className="w-full h-full flex items-center justify-center p-14 sm:p-16 md:p-20 outline-none"
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
@@ -153,6 +163,7 @@ export function VideoGallery({ images }: VideoGalleryProps) {
             <img
               src={images[currentIndex]}
               alt={`Gallery view ${currentIndex + 1}`}
+              referrerPolicy="no-referrer"
               className="max-w-full max-h-full object-contain rounded-xl border border-neutral-800 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             />

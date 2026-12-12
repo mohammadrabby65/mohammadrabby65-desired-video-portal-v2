@@ -29,11 +29,11 @@ export function normalizeCategory(value: any): string {
     .replace(/\s+/g, "-");
 }
 
-export function useFeaturedVideos() {
+export function useFeaturedVideos(limitCount = 5) {
   return useQuery({
-    queryKey: ["videos", "featured"],
+    queryKey: ["videos", "featured", limitCount],
     queryFn: async () => {
-      const res = await fetch(`/api/videos?sortBy=featured&limitCount=3`);
+      const res = await fetch(`/api/videos?sortBy=featured&limitCount=${limitCount}`);
       if (!res.ok) throw new Error("Failed to fetch featured videos");
       const data = await res.json();
       return (data.videos || []) as VideoPost[];
@@ -277,7 +277,8 @@ export function useLatestVideos(limitCount = 10) {
       const data = await res.json();
       return (data.videos || []) as VideoPost[];
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 0,
+    refetchOnMount: true,
     gcTime: 1000 * 60 * 60 * 24, // 24 hours
   });
 }

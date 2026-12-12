@@ -2,14 +2,14 @@ import { SEO } from "../components/seo/SEO";
 
 export function PrivacyPolicy() {
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-6 py-12 md:py-16 min-h-screen">
+    <div className="max-w-4xl mx-auto px-3 sm:px-6 py-8 sm:py-12 md:py-16 min-h-screen">
       <SEO
         title="Privacy Policy - DesiredHub"
         description="Read the privacy policy for DesiredHub to understand how we collect, use, and protect your personal information while browsing adult content."
         exactTitle={true}
       />
-      <div className="prose prose-invert max-w-none prose-headings:text-white prose-p:text-neutral-300">
-        <h1 className="text-3xl md:text-4xl font-bold mb-8">Privacy Policy</h1>
+      <div className="prose prose-invert max-w-none prose-headings:text-white prose-p:text-neutral-300 break-words">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-6 sm:mb-8 break-words">Privacy Policy</h1>
         <p>
           This document details important information regarding the use and
           disclosure of User Data collected on our site.

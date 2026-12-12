@@ -2,14 +2,14 @@ import { SEO } from "../components/seo/SEO";
 
 export function Compliance2257() {
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-6 py-12 md:py-16 min-h-screen">
+    <div className="max-w-4xl mx-auto px-3 sm:px-6 py-8 sm:py-12 md:py-16 min-h-screen">
       <SEO
         title="18 U.S.C. § 2257 Compliance - DesiredHub"
         description="View the 18 U.S.C. 2257 record-keeping compliance declaration for DesiredHub confirming all models depicted are of legal age."
         exactTitle={true}
       />
-      <div className="prose prose-invert max-w-none prose-headings:text-neutral-50 prose-p:text-neutral-400 prose-a:text-primary hover:prose-a:text-primary-hover">
-        <h1 className="text-3xl md:text-4xl font-bold mb-8 text-neutral-50">
+      <div className="prose prose-invert max-w-none prose-headings:text-neutral-50 prose-p:text-neutral-400 prose-a:text-primary hover:prose-a:text-primary-hover break-words">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-6 sm:mb-8 text-neutral-50 break-words">
           18 U.S.C. § 2257 Record-Keeping Requirements Compliance Statement
         </h1>
 

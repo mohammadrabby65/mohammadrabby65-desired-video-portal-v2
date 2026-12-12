@@ -2,7 +2,7 @@ import React, { memo } from "react";
 import { Link } from "react-router-dom";
 import { VideoPost } from "../../types";
 import { formatTimeAgo } from "../../lib/utils";
-import { Play, Clock, Eye } from "lucide-react";
+import { Play, Clock, Eye, ThumbsUp } from "lucide-react";
 import Hls from "hls.js";
 import { useVote } from "../../hooks/useVote";
 
@@ -657,14 +657,21 @@ interface VideoCardProps {
   key?: string | number;
   priority?: boolean;
   enablePreview?: boolean;
+  rank?: number;
+  variant?: "default" | "theater";
+  hideUploadDate?: boolean;
 }
 
 export const VideoCard = memo(function VideoCard({
   video,
   priority = false,
   enablePreview = false,
+  rank,
+  variant = "default",
+  hideUploadDate = false,
 }: VideoCardProps) {
   const [imgError, setImgError] = React.useState(false);
+  const [imgLoaded, setImgLoaded] = React.useState(false);
   const { likePercentage } = useVote(video);
 
   const {
@@ -678,20 +685,45 @@ export const VideoCard = memo(function VideoCard({
 
   React.useEffect(() => {
     setImgError(false);
+    setImgLoaded(false);
   }, [video.thumbnailUrl]);
+
+  const primaryCategory =
+    (Array.isArray(video.categories) && video.categories[0]) ||
+    (video as any).categoryName ||
+    (video as any).category ||
+    null;
+
+  const isTheater = variant === "theater";
 
   return (
     <Link
       to={"/video/" + video.slug}
-      className="group flex flex-col gap-1.5 sm:gap-2.5 min-w-0 focus:outline-none sm:hover:-translate-y-0.5 transition-transform duration-200"
+      className={`group flex flex-col min-w-0 focus:outline-none sm:hover:-translate-y-0.5 transition-transform duration-200 ${
+        isTheater ? "gap-2.5" : "gap-1.5 sm:gap-2.5"
+      }`}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onClick={() => enablePreview && handleStopPreview(false)}
     >
       <div
         ref={containerRef}
-        className="relative aspect-video rounded-xl overflow-hidden bg-neutral-900 border border-neutral-700 isolate group-hover:border-neutral-600 group-focus-visible:ring-2 group-focus-visible:ring-primary/60 transition-all duration-200"
+        className={`relative aspect-video rounded-xl overflow-hidden bg-neutral-900 border isolate group-focus-visible:ring-2 group-focus-visible:ring-primary/60 transition-all duration-200 ${
+          rank
+            ? "border-primary/30 group-hover:border-primary/60 shadow-[0_6px_24px_rgba(229,9,36,0.08)]"
+            : "border-white/[0.07] group-hover:border-white/20"
+        }`}
       >
+        {/* Smooth Zero-CLS Shimmer Placeholder */}
+        {!imgLoaded && !imgError && video.thumbnailUrl && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-neutral-800/80 overflow-hidden"
+          >
+            <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.6s_infinite] bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          </div>
+        )}
+
         {isPreviewing && video.videoUrl && (
           <VideoPreview
             videoUrl={video.videoUrl}
@@ -707,14 +739,18 @@ export const VideoCard = memo(function VideoCard({
             loading={priority ? "eager" : "lazy"}
             {...(priority ? { fetchPriority: "high" as any } : {})}
             decoding="async"
+            referrerPolicy="no-referrer"
             width="600"
             height="338"
+            onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-center rounded-xl group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+            className={`w-full h-full object-cover object-center rounded-xl group-hover:scale-[1.03] transition-[transform,opacity] duration-500 ease-out ${
+              imgLoaded ? "opacity-100" : "opacity-0"
+            }`}
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-neutral-900 text-neutral-500 gap-1.5 p-2 sm:p-3 text-center">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 border border-white/10 flex items-center justify-center">
               <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-400 fill-neutral-400 translate-x-0.5" strokeWidth={1.9} />
             </div>
             <span className="text-[10px] sm:text-[11px] font-medium text-neutral-400 line-clamp-1 max-w-full px-1.5 sm:px-2">
@@ -723,65 +759,107 @@ export const VideoCard = memo(function VideoCard({
           </div>
         )}
 
-        {/* Play Button Overlay (Desktop hover only, hidden on mobile touch) */}
+        {/* Subtle Bottom Contrast Scrim for Overlaid Pills */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/65 via-black/20 to-transparent z-10"
+        />
+
+        {/* Play Button Overlay (Desktop hover micro-interaction) */}
         <div className="absolute inset-0 hidden sm:flex items-center justify-center opacity-0 sm:group-hover:opacity-100 z-30 transition-opacity duration-200 pointer-events-none">
-          <div className="w-11 h-11 rounded-full bg-primary/95 backdrop-blur-md border border-primary text-pure-white flex items-center justify-center shadow-lg transform scale-95 group-hover:scale-100 transition-transform duration-200">
+          <div className="w-11 h-11 rounded-full bg-primary/95 backdrop-blur-md border border-white/25 text-pure-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform duration-200">
             <Play className="w-5 h-5 text-pure-white fill-pure-white translate-x-0.5" strokeWidth={1.9} />
           </div>
         </div>
 
-        {/* Duration Badge */}
-        {video.duration && (
-          <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 z-30 bg-neutral-950/90 backdrop-blur-xs px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold text-neutral-50 tracking-wide tabular-nums border border-neutral-700 inline-flex items-center gap-1">
-            <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-neutral-400 shrink-0" strokeWidth={1.9} />
-            <span>{video.duration}</span>
+        {/* Trending Rank Badge (#1 - #4) OR Standard Top Badges */}
+        {rank !== undefined ? (
+          <div
+            className={`absolute top-2 left-2 z-30 h-6 min-w-[28px] px-2 rounded-lg text-[11px] font-extrabold tracking-tight tabular-nums inline-flex items-center justify-center border shadow-md ${
+              rank === 1
+                ? "bg-primary border-primary text-pure-white"
+                : "bg-black/80 backdrop-blur-md border-white/15 text-neutral-50"
+            }`}
+          >
+            #{rank}
+          </div>
+        ) : (
+          video.badges &&
+          video.badges.length > 0 && (
+            <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 flex flex-wrap gap-1 sm:gap-1.5 max-w-[calc(100%-52px)] z-30">
+              {Array.from(new Set(video.badges)).slice(0, 2).map((badge) => (
+                <div
+                  key={badge}
+                  className="bg-primary/95 backdrop-blur-xs px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold text-pure-white tracking-wider uppercase shadow-sm"
+                >
+                  {badge}
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        {/* Quality Badge */}
+        {video.quality && (
+          <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-30 bg-black/75 backdrop-blur-md border border-white/15 px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold text-neutral-50 tracking-wider uppercase">
+            {video.quality}
           </div>
         )}
 
-        {/* Top Badges Area */}
-        {video.badges && video.badges.length > 0 && (
-          <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 flex flex-wrap gap-1 sm:gap-1.5 max-w-[calc(100%-44px)] z-30">
-            {Array.from(new Set(video.badges)).map((badge) => (
-              <div
-                key={badge}
-                className="bg-primary px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold text-pure-white tracking-wider uppercase shadow-sm"
-              >
-                {badge}
-              </div>
-            ))}
+        {/* Bottom-Left Rating Badge (when real rating exists) */}
+        {likePercentage !== null && (
+          <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-30 bg-black/70 backdrop-blur-md border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-neutral-100 tabular-nums inline-flex items-center gap-1">
+            <ThumbsUp className="w-2.5 h-2.5 text-emerald-400 shrink-0" strokeWidth={2.2} />
+            <span>{likePercentage}%</span>
           </div>
         )}
-        {/* Quality Badge */}
-        {video.quality && (
-          <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-30 bg-neutral-950/90 backdrop-blur-md border border-neutral-700 px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold text-neutral-50 tracking-wider uppercase">
-            {video.quality}
+
+        {/* Bottom-Right Glassmorphic Duration Pill */}
+        {video.duration && (
+          <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 z-30 bg-black/75 backdrop-blur-md px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold text-neutral-50 tracking-wide tabular-nums border border-white/10 inline-flex items-center gap-1">
+            <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-neutral-300 shrink-0" strokeWidth={1.9} />
+            <span>{video.duration}</span>
           </div>
         )}
       </div>
 
-      {/* Typography & Metadata */}
+      {/* Typography & Unboxed Metadata */}
       <div className="flex flex-col px-0.5 min-w-0 w-full gap-1">
         <h3
           title={video.title}
-          className="text-[13px] sm:text-[15px] font-semibold text-neutral-50 line-clamp-2 leading-[1.34] sm:leading-[1.36] group-hover:text-primary break-words transition-colors"
+          className={`font-semibold text-neutral-50 line-clamp-2 group-hover:text-primary break-words transition-colors ${
+            isTheater
+              ? "text-[15px] leading-[1.36]"
+              : "text-[13px] sm:text-[14.5px] leading-[1.34] sm:leading-[1.36]"
+          }`}
         >
           {video.title}
         </h3>
-        <div className="flex flex-wrap items-center text-[11px] sm:text-xs text-neutral-400 font-medium gap-x-1.5 gap-y-0.5 tabular-nums">
+        <div
+          className={`flex flex-wrap items-center text-[11px] sm:text-xs text-neutral-400 font-medium gap-y-0.5 tabular-nums ${
+            hideUploadDate ? "gap-x-2" : "gap-x-1.5"
+          }`}
+        >
           {video.views !== undefined && (
             <span className="inline-flex items-center gap-1 text-neutral-400">
               <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-neutral-500 shrink-0" strokeWidth={1.9} />
-              <span>{video.views.toLocaleString()} views</span>
+              <span>{video.views.toLocaleString()}</span>
             </span>
           )}
-          {video.views !== undefined && video.publishedAt && (
-            <span className="text-neutral-500" aria-hidden="true">·</span>
+          {!hideUploadDate && video.views !== undefined && video.publishedAt && (
+            <span className="text-neutral-600" aria-hidden="true">·</span>
           )}
-          {video.publishedAt && <span>{formatTimeAgo(video.publishedAt)}</span>}
-          {likePercentage !== null && (
+          {!hideUploadDate && video.publishedAt && (
+            <span>{formatTimeAgo(video.publishedAt)}</span>
+          )}
+          {primaryCategory && (
             <>
-              <span className="text-neutral-500" aria-hidden="true">·</span>
-              <span className="text-neutral-400">{likePercentage}%</span>
+              {(video.views !== undefined || (!hideUploadDate && video.publishedAt)) && (
+                <span className="text-neutral-600" aria-hidden="true">·</span>
+              )}
+              <span className="text-neutral-400 capitalize truncate max-w-[110px]">
+                {String(primaryCategory).replace(/-/g, " ")}
+              </span>
             </>
           )}
         </div>

@@ -32,17 +32,26 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         } overflow-y-auto`}
       >
         <div className="p-4 flex items-center justify-between border-b border-neutral-850">
-          <Link to="/" onClick={onClose} className="flex items-center">
+          <Link
+            to="/"
+            onClick={onClose}
+            aria-label="DesiredHub Home"
+            className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <img
               src="https://i.ibb.co.com/ZzT2wvV0/Header-Logo-White-Version.png"
               alt="DesiredHub"
-              className="h-9 w-auto object-contain dark:hidden"
+              width={640}
+              height={160}
+              className="h-9 w-auto aspect-[4/1] object-contain object-left block dark:hidden"
               referrerPolicy="no-referrer"
             />
             <img
               src="https://i.ibb.co.com/SwNGJTLW/Header-Logo-black-Version.png"
               alt="DesiredHub"
-              className="h-9 w-auto object-contain hidden dark:block"
+              width={640}
+              height={160}
+              className="h-9 w-auto aspect-[4/1] object-contain object-left hidden dark:block"
               referrerPolicy="no-referrer"
             />
           </Link>

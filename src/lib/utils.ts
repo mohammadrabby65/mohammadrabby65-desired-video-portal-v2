@@ -22,9 +22,19 @@ export function formatViews(views?: number): string {
 export function formatTimeAgo(timestamp: any): string {
   if (!timestamp) return "";
   try {
-    const date = timestamp?.toDate ? timestamp.toDate() : new Date(timestamp);
+    let date: Date;
+    if (typeof timestamp?.toDate === "function") {
+      date = timestamp.toDate();
+    } else if (typeof timestamp?.seconds === "number") {
+      date = new Date(timestamp.seconds * 1000);
+    } else if (typeof timestamp?._seconds === "number") {
+      date = new Date(timestamp._seconds * 1000);
+    } else {
+      date = new Date(timestamp);
+    }
+    if (isNaN(date.getTime())) return "";
     return formatDistanceToNow(date, { addSuffix: true });
-  } catch (e) {
+  } catch {
     return "";
   }
 }

@@ -198,7 +198,7 @@ export function Video() {
           contentUrl: video.videoUrl,
         }}
       />
-      <div className="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 pb-16 max-w-[1920px] mx-auto w-full overflow-x-hidden bg-neutral-950">
+      <div className="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 pb-8 sm:pb-16 max-w-[1920px] mx-auto w-full overflow-x-hidden bg-neutral-950">
         {/* Refined Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -208,7 +208,7 @@ export function Video() {
             <li className="shrink-0">
               <Link
                 to="/"
-                className="text-neutral-500 hover:text-neutral-50 transition-colors"
+                className="py-1 rounded text-neutral-500 hover:text-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Home
               </Link>
@@ -303,7 +303,7 @@ export function Video() {
                     onClick={() => handleVote("like")}
                     aria-label="Like video"
                     aria-pressed={localVote === "like"}
-                    className={`h-full inline-flex items-center gap-1.5 px-3.5 sm:px-4 text-xs sm:text-[13px] font-semibold transition-all active:scale-95 cursor-pointer ${
+                    className={`h-full inline-flex items-center gap-1.5 px-3.5 sm:px-4 text-xs sm:text-[13px] font-semibold transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                       localVote === "like"
                         ? "bg-primary text-pure-white"
                         : "text-neutral-50 hover:bg-neutral-800"
@@ -331,7 +331,7 @@ export function Video() {
                     onClick={() => handleVote("dislike")}
                     aria-label="Dislike video"
                     aria-pressed={localVote === "dislike"}
-                    className={`h-full inline-flex items-center gap-1.5 px-3 sm:px-4 text-xs sm:text-[13px] font-semibold transition-all active:scale-95 cursor-pointer ${
+                    className={`h-full inline-flex items-center gap-1.5 px-3 sm:px-4 text-xs sm:text-[13px] font-semibold transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                       localVote === "dislike"
                         ? "bg-primary text-pure-white"
                         : "text-neutral-50 hover:bg-neutral-800"
@@ -349,7 +349,7 @@ export function Video() {
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className={`h-10 sm:h-11 inline-flex items-center gap-1.5 px-3.5 sm:px-4 rounded-full text-xs sm:text-[13px] font-semibold border transition-all active:scale-95 cursor-pointer shrink-0 ${
+                  className={`h-10 sm:h-11 inline-flex items-center gap-1.5 px-3.5 sm:px-4 rounded-full text-xs sm:text-[13px] font-semibold border transition-all active:scale-95 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     copiedLink
                       ? "bg-neutral-800 border-primary/60 text-neutral-50"
                       : "bg-neutral-900 hover:bg-neutral-800 border-neutral-700 hover:border-neutral-600 text-neutral-50"
@@ -372,7 +372,7 @@ export function Video() {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="h-10 sm:h-11 inline-flex items-center gap-1.5 px-3.5 sm:px-4 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-600 rounded-full text-xs sm:text-[13px] font-semibold text-neutral-50 transition-all active:scale-95 cursor-pointer shrink-0"
+                  className="h-10 sm:h-11 inline-flex items-center gap-1.5 px-3.5 sm:px-4 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-600 rounded-full text-xs sm:text-[13px] font-semibold text-neutral-50 transition-all active:scale-95 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Share2 className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.9} />
                   <span>Share</span>
@@ -382,7 +382,7 @@ export function Video() {
                 {video.downloadUrl && video.downloadUrl.trim() !== "" ? (
                   <Link
                     to={`/download/${video.slug}`}
-                    className="h-10 sm:h-11 inline-flex items-center gap-1.5 px-4 sm:px-5 bg-primary hover:bg-primary-hover border border-primary rounded-full text-xs sm:text-[13px] font-semibold text-pure-white transition-all active:scale-95 shadow-sm shrink-0"
+                    className="h-10 sm:h-11 inline-flex items-center gap-1.5 px-4 sm:px-5 bg-primary hover:bg-primary-hover border border-primary rounded-full text-xs sm:text-[13px] font-semibold text-pure-white transition-all active:scale-95 shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <Download className="w-4 h-4 shrink-0" strokeWidth={1.9} />
                     <span>Download</span>
@@ -393,7 +393,7 @@ export function Video() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-adsterra-smartlink={ADSTERRA_CONFIG.smartlink.id}
-                    className="h-10 sm:h-11 inline-flex items-center gap-1.5 px-4 sm:px-5 bg-primary hover:bg-primary-hover border border-primary rounded-full text-xs sm:text-[13px] font-semibold text-pure-white transition-all active:scale-95 shadow-sm shrink-0"
+                    className="h-10 sm:h-11 inline-flex items-center gap-1.5 px-4 sm:px-5 bg-primary hover:bg-primary-hover border border-primary rounded-full text-xs sm:text-[13px] font-semibold text-pure-white transition-all active:scale-95 shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <Download className="w-4 h-4 shrink-0" strokeWidth={1.9} />
                     <span>Download</span>
@@ -404,7 +404,7 @@ export function Video() {
                 <button
                   type="button"
                   onClick={handleReport}
-                  className={`h-10 sm:h-11 inline-flex items-center gap-1.5 px-3.5 sm:px-4 rounded-full text-xs sm:text-[13px] font-semibold border transition-all active:scale-95 cursor-pointer ml-auto shrink-0 ${
+                  className={`h-10 sm:h-11 inline-flex items-center gap-1.5 px-3.5 sm:px-4 rounded-full text-xs sm:text-[13px] font-semibold border transition-all active:scale-95 cursor-pointer ml-auto shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     reportedNotice
                       ? "bg-primary/15 border-primary/40 text-primary"
                       : "bg-neutral-900 hover:bg-neutral-800 border-neutral-700 hover:border-primary/40 text-neutral-400 hover:text-primary"
@@ -458,8 +458,9 @@ export function Video() {
                         .toLowerCase()
                         .replace(/[^a-z0-9]+/g, "-")
                         .replace(/(^-|-$)+/g, "")}`}
+                      className="max-w-full rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <span className="bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 hover:border-neutral-600 text-neutral-50 px-3 py-1 rounded-full text-xs sm:text-[13px] font-semibold transition-colors inline-flex">
+                      <span className="bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 hover:border-neutral-600 text-neutral-50 px-3 py-1 rounded-full text-xs sm:text-[13px] font-semibold transition-colors inline-flex max-w-full break-words">
                         {cat}
                       </span>
                     </Link>
@@ -475,7 +476,7 @@ export function Video() {
                             .replace(/[^a-z0-9]+/g, "-")
                             .replace(/(^-|-$)+/g, "")}`}
                           key={tag}
-                          className="text-neutral-400 hover:text-neutral-50 bg-neutral-950/60 border border-neutral-850 hover:border-neutral-700 px-2.5 py-1 rounded-full text-xs font-medium transition-colors inline-flex"
+                          className="text-neutral-400 hover:text-neutral-50 bg-neutral-950/60 border border-neutral-850 hover:border-neutral-700 px-2.5 py-1 rounded-full text-xs font-medium transition-colors inline-flex max-w-full break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           #{tag}
                         </Link>
@@ -484,7 +485,7 @@ export function Video() {
                         <button
                           type="button"
                           onClick={() => setIsTagsExpanded(true)}
-                          className="text-neutral-50 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors inline-flex cursor-pointer"
+                          className="text-neutral-50 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           +{video.tags.length - 8} More
                         </button>
@@ -536,7 +537,7 @@ export function Video() {
                   {adjacent.next ? (
                     <Link
                       to={`/video/${adjacent.next.slug}`}
-                      className="flex items-center gap-3.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-600 p-3.5 sm:p-4 rounded-2xl group transition-all active:scale-[0.99]"
+                      className="flex items-center gap-3.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-600 p-3.5 sm:p-4 rounded-2xl group transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <div className="w-9 h-9 bg-neutral-800 group-hover:bg-neutral-700 border border-neutral-700 rounded-full flex items-center justify-center shrink-0 transition-colors">
                         <ChevronLeft
@@ -559,7 +560,7 @@ export function Video() {
                   {adjacent.prev ? (
                     <Link
                       to={`/video/${adjacent.prev.slug}`}
-                      className="flex items-center justify-end text-right gap-3.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-600 p-3.5 sm:p-4 rounded-2xl group transition-all active:scale-[0.99]"
+                      className="flex items-center justify-end text-right gap-3.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-neutral-600 p-3.5 sm:p-4 rounded-2xl group transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <div className="min-w-0">
                         <div className="text-[10px] sm:text-[11px] font-bold text-neutral-500 mb-0.5 tracking-wider uppercase">

@@ -26,7 +26,7 @@ export function DMCA() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 py-8 sm:py-12 md:py-16 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 py-6 sm:py-12 md:py-16 px-3 sm:px-6 lg:px-8">
       <SEO
         title="DMCA / Copyright Policy | DesiredHub"
         description="Learn how to submit DMCA copyright infringement notices, counter-notifications, and content-related copyright requests to DesiredHub."
@@ -34,10 +34,10 @@ export function DMCA() {
         url="https://www.desiredhub.xyz/dmca"
       />
 
-      <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10">
+      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-10">
         
         {/* Header / Intro Card */}
-        <div className="bg-gradient-to-b from-neutral-900/90 to-neutral-900/50 border border-neutral-800 rounded-2xl p-6 sm:p-8 md:p-10 shadow-2xl relative overflow-hidden">
+        <div className="bg-gradient-to-b from-neutral-900/90 to-neutral-900/50 border border-neutral-800 rounded-2xl p-4 sm:p-8 md:p-10 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
           
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-4">
@@ -45,7 +45,7 @@ export function DMCA() {
             Legal & Compliance
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-3">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-3 break-words">
             DMCA / Copyright Policy
           </h1>
           
@@ -63,25 +63,26 @@ export function DMCA() {
 
           {/* Quick Action Contact Bar */}
           <div className="flex flex-wrap items-center gap-3 bg-neutral-950/80 p-3 sm:p-4 rounded-xl border border-neutral-800/80">
-            <div className="flex items-center gap-2 text-amber-400 font-mono text-sm sm:text-base font-semibold px-2 py-1">
+            <div className="flex items-center gap-2 text-amber-400 font-mono text-sm sm:text-base font-semibold px-1 py-1 min-w-0">
               <Mail className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>{contactEmail}</span>
+              <span className="break-all">{contactEmail}</span>
             </div>
 
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto w-full sm:w-auto">
               <button
+                type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs sm:text-sm font-medium transition-colors border border-neutral-700/60"
+                className="flex-1 sm:flex-none min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs sm:text-sm font-medium transition-colors border border-neutral-700/60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 title="Copy Email Address"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="text-emerald-400 font-semibold">Copied!</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-neutral-400" />
+                    <Copy className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                     <span>Copy Email</span>
                   </>
                 )}
@@ -89,9 +90,9 @@ export function DMCA() {
 
               <a
                 href={mailtoUrl}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-neutral-950 text-xs sm:text-sm font-bold transition-all shadow-md hover:shadow-amber-500/20"
+                className="flex-1 sm:flex-none min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-neutral-950 text-xs sm:text-sm font-bold transition-all shadow-md hover:shadow-amber-500/20 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5 shrink-0" />
                 <span>Contact DMCA Team</span>
               </a>
             </div>
@@ -361,9 +362,9 @@ export function DMCA() {
           <div>
             <a
               href={mailtoUrl}
-              className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-neutral-950 font-extrabold text-base transition-all shadow-xl hover:shadow-amber-500/25"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 sm:px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-neutral-950 font-extrabold text-sm sm:text-base transition-all shadow-xl hover:shadow-amber-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
-              <Send className="w-5 h-5" />
+              <Send className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               <span>Contact DMCA / Report Copyright Issue</span>
             </a>
           </div>

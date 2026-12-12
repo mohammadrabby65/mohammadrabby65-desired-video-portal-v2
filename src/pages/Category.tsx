@@ -95,7 +95,7 @@ export function Category() {
   );
 
   return (
-    <div className="flex-1 pb-20 pt-8 sm:pt-10">
+    <div className="flex-1 pb-8 sm:pb-16 pt-4 sm:pt-8">
       <SEO
         title={`${categoryName} Videos - DesiredHub`}
         description={categoryDesc}
@@ -105,36 +105,43 @@ export function Category() {
           { name: categoryName, item: `/category/${slug}` },
         ]}
       />
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-        <nav className="flex text-neutral-400 text-[13px] font-medium mb-6">
-          <ol className="flex items-center space-x-2.5">
-            <li>
-              <Link to="/" className="hover:text-neutral-50 transition-colors">
+      <section className="container mx-auto px-3 sm:px-6 lg:px-8 mb-6 sm:mb-12">
+        <nav aria-label="Breadcrumb" className="flex text-neutral-400 text-xs sm:text-[13px] font-medium mb-3 sm:mb-5 min-w-0">
+          <ol className="flex items-center gap-2 min-w-0 w-full">
+            <li className="shrink-0">
+              <Link
+                to="/"
+                className="py-1 rounded hover:text-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 Home
               </Link>
             </li>
-            <li className="text-neutral-500">/</li>
-            <li className="text-neutral-50 truncate" aria-current="page">
+            <li className="text-neutral-500 shrink-0" aria-hidden="true">/</li>
+            <li className="text-neutral-50 truncate min-w-0 flex-1" aria-current="page">
               {categoryName}
             </li>
           </ol>
         </nav>
-        <div className="mb-8 border-b border-neutral-850 pb-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-neutral-50 capitalize tracking-tight">
+        <div className="mb-5 sm:mb-8 border-b border-neutral-850 pb-4 sm:pb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 mb-3 sm:mb-4">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-3xl lg:text-4xl font-bold text-neutral-50 capitalize tracking-tight break-words">
                 {categoryName} Videos
               </h1>
             </div>
 
-            <div className="relative z-10">
+            <div className="relative z-10 shrink-0">
               <button
+                type="button"
                 onClick={() => setIsSortOpen(!isSortOpen)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 rounded-full text-[13px] font-semibold text-neutral-50 w-full sm:w-auto justify-between group transition-colors"
+                aria-expanded={isSortOpen}
+                aria-haspopup="listbox"
+                className="flex items-center gap-2 min-h-[44px] px-4 sm:px-5 py-2.5 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 rounded-full text-xs sm:text-[13px] font-semibold text-neutral-50 w-full sm:w-auto justify-between group transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                Sort by:{" "}
-                {SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label}
-                <ChevronDown className="w-4 h-4 text-neutral-400 group-hover:text-neutral-50" />
+                <span>
+                  Sort by: {SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label}
+                </span>
+                <ChevronDown className={`w-4 h-4 text-neutral-400 group-hover:text-neutral-50 transition-transform ${isSortOpen ? "rotate-180" : ""}`} />
               </button>
               {isSortOpen && (
                 <>
@@ -142,15 +149,22 @@ export function Category() {
                     className="fixed inset-0 z-10"
                     onClick={() => setIsSortOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-full sm:w-56 bg-neutral-900 border border-neutral-700 rounded-xl shadow-lg z-20 py-1 origin-top-right divide-y divide-neutral-850 overflow-hidden">
+                  <div
+                    role="listbox"
+                    aria-label="Sort videos"
+                    className="absolute right-0 mt-2 w-full sm:w-56 bg-neutral-900 border border-neutral-700 rounded-xl shadow-lg z-20 py-1 origin-top-right divide-y divide-neutral-850 overflow-hidden"
+                  >
                     {SORT_OPTIONS.map((option) => (
                       <button
                         key={option.value}
+                        type="button"
+                        role="option"
+                        aria-selected={sortBy === option.value}
                         onClick={() => {
                           setSortBy(option.value);
                           setIsSortOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors ${
+                        className={`w-full min-h-[44px] text-left px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                           sortBy === option.value
                             ? "bg-primary text-pure-white"
                             : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-50"
@@ -165,33 +179,33 @@ export function Category() {
             </div>
           </div>
           {categoryDesc && (
-            <p className="text-neutral-400 text-[15px] max-w-3xl leading-relaxed">
+            <p className="text-neutral-400 text-xs sm:text-[15px] max-w-3xl leading-relaxed break-words">
               {categoryDesc}
             </p>
           )}
         </div>
 
         {isError && videos.length === 0 ? (
-          <div className="text-center py-12 bg-neutral-900 border border-neutral-700 rounded-2xl">
-            <p className="text-primary font-medium">
+          <div className="text-center py-12 px-4 bg-neutral-900 border border-neutral-700 rounded-2xl">
+            <p className="text-primary font-medium text-sm sm:text-base">
               Error loading videos. Please try again later.
             </p>
           </div>
         ) : !isLoading && !isCategoryPending && videos.length === 0 ? (
-          <div className="text-center py-20 bg-neutral-900 rounded-2xl border border-neutral-700">
-            <div className="w-16 h-16 bg-neutral-800 border border-neutral-700 rounded-full flex items-center justify-center mx-auto mb-4">
-              <LayoutGrid className="w-7 h-7 text-neutral-400" strokeWidth={1.9} />
+          <div className="text-center py-16 sm:py-20 px-4 bg-neutral-900 rounded-2xl border border-neutral-700">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-neutral-800 border border-neutral-700 rounded-full flex items-center justify-center mx-auto mb-4">
+              <LayoutGrid className="w-6 h-6 sm:w-7 sm:h-7 text-neutral-400" strokeWidth={1.9} />
             </div>
-            <h2 className="text-xl font-semibold text-neutral-50 mb-2">
+            <h2 className="text-lg sm:text-xl font-semibold text-neutral-50 mb-2">
               No videos found
             </h2>
-            <p className="text-neutral-400 max-w-md mx-auto">
+            <p className="text-neutral-400 text-xs sm:text-sm max-w-md mx-auto">
               There are currently no videos in this category. Check back later!
             </p>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8 xl:gap-10">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-5 lg:gap-6 xl:gap-8">
               {isLoading && videos.length === 0
                 ? Array.from({ length: 20 }).map((_, i) => (
                     <SkeletonCard key={i} />

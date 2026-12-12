@@ -69,9 +69,9 @@ export const AdsterraBanner320x50 = memo(function AdsterraBanner320x50() {
     <div
       data-adsterra-zone={ADSTERRA_CONFIG.banner320x50.id}
       data-adsterra-name={ADSTERRA_CONFIG.banner320x50.name}
-      className="w-full flex justify-center mb-2.5 sm:mb-3"
+      className="w-full h-[45px] min-[360px]:h-[50px] flex justify-center overflow-hidden mb-2.5 sm:mb-3"
     >
-      <div className="w-[320px] max-w-full h-[50px] overflow-hidden rounded-lg bg-neutral-900/60 border border-neutral-850 flex items-center justify-center">
+      <div className="w-[320px] h-[50px] shrink-0 origin-top scale-90 min-[360px]:scale-100 overflow-hidden rounded-lg bg-neutral-900/60 border border-neutral-850 flex items-center justify-center">
         <iframe
           title="Advertisement 320x50"
           srcDoc={srcDoc}
