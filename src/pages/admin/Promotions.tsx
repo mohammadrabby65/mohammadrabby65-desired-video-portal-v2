@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
-import { Save, Loader2, PauseCircle } from "lucide-react";
-import { ADSTERRA_ENABLED } from "../../lib/adsterraConfig";
+import { Save, Loader2, CheckCircle2, PauseCircle } from "lucide-react";
 import {
-  EXOCLICK_CONFIG,
+  ADSTERRA_ENABLED,
+  ADSTERRA_CONFIG,
   DEFAULT_ADVERTISEMENT_SETTINGS,
   normalizeAdvertisementSettings,
   updateCachedAdvertisementSettings,
   AdvertisementSettingsData,
-} from "../../lib/exoclickConfig";
+} from "../../lib/adsterraConfig";
 
 export function Promotions() {
   const [formData, setFormData] = useState<AdvertisementSettingsData>({
@@ -80,7 +80,25 @@ export function Promotions() {
         Advertisement Settings
       </h1>
 
-      {!ADSTERRA_ENABLED && (
+      {ADSTERRA_ENABLED ? (
+        <div
+          role="note"
+          className="flex items-start gap-3 px-4 py-3.5 rounded-xl text-sm border bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+        >
+          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-400" />
+          <div className="space-y-1">
+            <p className="font-semibold text-emerald-200">
+              Adsterra Network Active (desiredhub.xyz)
+            </p>
+            <p className="text-emerald-300/90 text-xs leading-relaxed">
+              All 6 verified{" "}
+              <code className="font-mono text-emerald-200">desiredhub.xyz</code> Adsterra
+              placements are active and managed below, with homepage Popunder/Social Bar
+              exclusion and admin/legal/age-gate safety guards enabled.
+            </p>
+          </div>
+        </div>
+      ) : (
         <div
           role="note"
           className="flex items-start gap-3 px-4 py-3.5 rounded-xl text-sm border bg-amber-500/10 border-amber-500/30 text-amber-300"
@@ -88,10 +106,11 @@ export function Promotions() {
           <PauseCircle className="w-5 h-5 shrink-0 mt-0.5 text-amber-400" />
           <div className="space-y-1">
             <p className="font-semibold text-amber-200">
-              Adsterra Ads Temporarily Paused Globally (ExoClick Active)
+              Adsterra Ads Paused via Environment Override
             </p>
             <p className="text-amber-300/90 text-xs leading-relaxed">
-              All Adsterra scripts, placements, and Smartlink redirects remain suspended via the centralized feature toggle (<code className="font-mono text-amber-200">ADSTERRA_DEFAULT_ENABLED = false</code> in <code className="font-mono text-amber-200">src/lib/adsterraConfig.ts</code>). ExoClick zones below operate independently and can be toggled individually.
+              <code className="font-mono text-amber-200">VITE_ADSTERRA_ENABLED</code> is
+              currently disabled, suspending all Adsterra scripts and Smartlink CTAs.
             </p>
           </div>
         </div>
@@ -114,211 +133,37 @@ export function Promotions() {
           </div>
         )}
 
-        {/* ExoClick Ad Zones */}
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
             <h2 className="text-lg font-semibold text-white">
-              ExoClick Ad Zones
+              Adsterra Ad Placements
             </h2>
-            <span className="text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-md">
-              Active Network
+            <span
+              className={`text-xs font-medium px-2.5 py-0.5 rounded-md border ${
+                ADSTERRA_ENABLED
+                  ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                  : "text-amber-400 bg-amber-500/10 border-amber-500/20"
+              }`}
+            >
+              {ADSTERRA_ENABLED ? "Active Network" : "Globally Paused"}
             </span>
           </div>
 
           <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <div>
                 <h3 className="text-white font-medium">
-                  Mobile Banner (300x250)
+                  Popunder ({ADSTERRA_CONFIG.popunder.name})
                 </h3>
                 <p className="text-neutral-400 text-sm">
-                  {EXOCLICK_CONFIG.mobileBanner.name} — Zone ID:{" "}
+                  Placement ID:{" "}
                   <code className="font-mono text-neutral-300">
-                    {EXOCLICK_CONFIG.mobileBanner.zoneId}
-                  </code>
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={formData.exoMobileBannerEnabled}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      exoMobileBannerEnabled: e.target.checked,
-                    })
-                  }
-                />
-                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-              </label>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-white font-medium">
-                  In-Stream Video Ads (VAST Pre-Roll)
-                </h3>
-                <p className="text-neutral-400 text-sm">
-                  {EXOCLICK_CONFIG.inStreamVast.name} — Zone ID:{" "}
-                  <code className="font-mono text-neutral-300">
-                    {EXOCLICK_CONFIG.inStreamVast.zoneId}
+                    {ADSTERRA_CONFIG.popunder.id}
                   </code>{" "}
-                  (5s skip delay)
+                  · Video, Category, Tag &amp; Search pages (Homepage excluded)
                 </p>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={formData.exoInStreamVastEnabled}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      exoInStreamVastEnabled: e.target.checked,
-                    })
-                  }
-                />
-                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-              </label>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-white font-medium">
-                  In-Page Push Notifications
-                </h3>
-                <p className="text-neutral-400 text-sm">
-                  {EXOCLICK_CONFIG.inPagePush.name} — Zone ID:{" "}
-                  <code className="font-mono text-neutral-300">
-                    {EXOCLICK_CONFIG.inPagePush.zoneId}
-                  </code>
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={formData.exoInPagePushEnabled}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      exoInPagePushEnabled: e.target.checked,
-                    })
-                  }
-                />
-                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-              </label>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-white font-medium">
-                  ExoClick Mobile Popunder — Zone {EXOCLICK_CONFIG.popunder.zoneId}
-                </h3>
-                <p className="text-neutral-400 text-sm">
-                  {EXOCLICK_CONFIG.popunder.name} — Zone ID:{" "}
-                  <code className="font-mono text-neutral-300">
-                    {EXOCLICK_CONFIG.popunder.zoneId}
-                  </code>{" "}
-                  (Mobile only · Video &amp; Category pages · Homepage excluded · Capping:{" "}
-                  {EXOCLICK_CONFIG.popunder.frequencyCount}/
-                  {EXOCLICK_CONFIG.popunder.frequencyPeriodMinutes}m)
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={formData.exoPopunderEnabled}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      exoPopunderEnabled: e.target.checked,
-                    })
-                  }
-                />
-                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-              </label>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-white font-medium">
-                  ExoClick Video Slider — Zone {EXOCLICK_CONFIG.videoSlider.zoneId}
-                </h3>
-                <p className="text-neutral-400 text-sm">
-                  {EXOCLICK_CONFIG.videoSlider.name} — Zone ID:{" "}
-                  <code className="font-mono text-neutral-300">
-                    {EXOCLICK_CONFIG.videoSlider.zoneId}
-                  </code>{" "}
-                  (Class:{" "}
-                  <code className="font-mono text-neutral-300">
-                    {EXOCLICK_CONFIG.videoSlider.insClassName}
-                  </code>
-                  )
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={formData.exoVideoSliderEnabled}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      exoVideoSliderEnabled: e.target.checked,
-                    })
-                  }
-                />
-                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* Preserved Adsterra Ad Networks */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-            <h2 className="text-lg font-semibold text-white">
-              Adsterra Ad Networks (Preserved)
-            </h2>
-            <span className="text-xs font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-md">
-              {ADSTERRA_ENABLED ? "Active" : "Globally Paused"}
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-white font-medium">Social Bar</h3>
-                <p className="text-neutral-400 text-sm">
-                  Enable or disable Social Bar script.
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={formData.socialBarEnabled}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      socialBarEnabled: e.target.checked,
-                    })
-                  }
-                />
-                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-white font-medium">Popunder</h3>
-                <p className="text-neutral-400 text-sm">
-                  Enable or disable Popunder script.
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   className="sr-only peer"
@@ -333,14 +178,50 @@ export function Promotions() {
                 <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
               </label>
             </div>
-            <div className="flex items-center justify-between">
+
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-white font-medium">Native Banner</h3>
+                <h3 className="text-white font-medium">
+                  Social Bar ({ADSTERRA_CONFIG.socialBar.name})
+                </h3>
                 <p className="text-neutral-400 text-sm">
-                  Enable or disable Native Banner ads.
+                  Placement ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {ADSTERRA_CONFIG.socialBar.id}
+                  </code>{" "}
+                  · Video, Category, Tag &amp; Search pages (Homepage excluded)
                 </p>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.socialBarEnabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      socialBarEnabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-white font-medium">
+                  Native Banner ({ADSTERRA_CONFIG.nativeBanner.name})
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  Placement ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {ADSTERRA_CONFIG.nativeBanner.id}
+                  </code>{" "}
+                  · In-grid promotional widget on Category, Tag, Search &amp; Related Videos
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   className="sr-only peer"
@@ -349,6 +230,93 @@ export function Promotions() {
                     setFormData({
                       ...formData,
                       nativeBannerEnabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-white font-medium">
+                  Banner 320x50 ({ADSTERRA_CONFIG.banner320x50.name})
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  Placement ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {ADSTERRA_CONFIG.banner320x50.id}
+                  </code>{" "}
+                  · Directly above Video Player on video pages
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.banner320x50Enabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      banner320x50Enabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-white font-medium">
+                  Banner 300x250 ({ADSTERRA_CONFIG.banner300x250.name})
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  Placement ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {ADSTERRA_CONFIG.banner300x250.id}
+                  </code>{" "}
+                  · Mobile slots on Home, Video details, and listing grids
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.banner300x250Enabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      banner300x250Enabled: e.target.checked,
+                    })
+                  }
+                />
+                <div className="w-11 h-6 bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-white font-medium">
+                  Smartlink CTA ({ADSTERRA_CONFIG.smartlink.name})
+                </h3>
+                <p className="text-neutral-400 text-sm">
+                  Placement ID:{" "}
+                  <code className="font-mono text-neutral-300">
+                    {ADSTERRA_CONFIG.smartlink.id}
+                  </code>{" "}
+                  · Download button fallback when video has no direct download URL
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={formData.smartlinkEnabled}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      smartlinkEnabled: e.target.checked,
                     })
                   }
                 />

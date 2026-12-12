@@ -1,64 +1,52 @@
-import { useEffect, useRef } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../lib/firebase";
-import { ADSTERRA_ENABLED, ADSTERRA_CONFIG } from "../../lib/adsterraConfig";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import {
+  ADSTERRA_ENABLED,
+  ADSTERRA_CONFIG,
+  isPopunderOrSocialBarExcludedPath,
+  useAdvertisementSettings,
+  useAgeVerificationGate,
+} from "../../lib/adsterraConfig";
 
-const SOCIAL_BAR_SRC = ADSTERRA_CONFIG.socialBarSrc;
-const POPUNDER_SRC = ADSTERRA_CONFIG.popunderSrc;
+const SOCIAL_BAR_SRC = ADSTERRA_CONFIG.socialBar.src;
+const POPUNDER_SRC = ADSTERRA_CONFIG.popunder.src;
+
+function injectScriptOnce(src: string) {
+  if (typeof document === "undefined") return;
+  if (document.querySelector(`script[src="${src}"]`)) return;
+
+  const script = document.createElement("script");
+  script.src = src;
+  script.async = true;
+  script.onerror = () => {
+    // Silently handle load failure so website continues normally
+  };
+  document.body.appendChild(script);
+}
 
 export function ScriptManager() {
-  const injected = useRef(false);
+  const location = useLocation();
+  const { settings, loaded } = useAdvertisementSettings();
+  const isAgeGateActive = useAgeVerificationGate(location.pathname);
 
   useEffect(() => {
-    if (!ADSTERRA_ENABLED) return;
-    if (injected.current) return;
+    if (!ADSTERRA_ENABLED || !loaded) return;
+    if (isAgeGateActive) return;
+    if (isPopunderOrSocialBarExcludedPath(location.pathname)) return;
 
-    let isMounted = true;
-
-    const loadAds = async () => {
-      try {
-        const docRef = doc(db, "settings", "advertisements");
-        const snap = await getDoc(docRef);
-
-        if (!isMounted) return;
-
-        if (snap.exists()) {
-          const data = snap.data();
-          injected.current = true; // Mark as fetched to avoid duplicate queries
-
-          if (data.socialBarEnabled) {
-            injectScript(SOCIAL_BAR_SRC);
-          }
-          if (data.popunderEnabled) {
-            injectScript(POPUNDER_SRC);
-          }
-        } else {
-          injected.current = true;
-        }
-      } catch (e) {
-        // Silently ignore errors as per requirements
-      }
-    };
-
-    const injectScript = (src: string) => {
-      // Prevent duplicate injection
-      if (document.querySelector(`script[src="${src}"]`)) return;
-
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = true;
-      script.onerror = () => {
-        // Silently handle load failure so website continues normally
-      };
-      document.body.appendChild(script);
-    };
-
-    loadAds();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    if (settings.socialBarEnabled) {
+      injectScriptOnce(SOCIAL_BAR_SRC);
+    }
+    if (settings.popunderEnabled) {
+      injectScriptOnce(POPUNDER_SRC);
+    }
+  }, [
+    loaded,
+    isAgeGateActive,
+    location.pathname,
+    settings.socialBarEnabled,
+    settings.popunderEnabled,
+  ]);
 
   return null;
 }

@@ -11,21 +11,9 @@ import {
   PictureInPicture,
   AlertCircle,
   RotateCcw,
-  ExternalLink,
-  SkipForward,
 } from "lucide-react";
 import { useTimelinePreview } from "./useTimelinePreview";
 import { TimelinePreview } from "./TimelinePreview";
-import {
-  EXOCLICK_CONFIG,
-  fetchAdvertisementSettings,
-} from "../../lib/exoclickConfig";
-import {
-  VastLinearAd,
-  resolveVastLinearAd,
-  fireVastBeacons,
-  vastDebugLog,
-} from "../../lib/vastParser";
 
 interface VideoPlayerProps {
   videoId?: string;
@@ -51,7 +39,6 @@ export function VideoPlayer({
   previewVttUrl,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const adVideoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -60,31 +47,6 @@ export function VideoPlayer({
   const viewReported = useRef(false);
   const triedProxyRef = useRef(false);
   const [retryKey, setRetryKey] = useState(0);
-
-  // ExoClick Zone 2 (6112678) VAST Pre-Roll State
-  const vastAttemptedRef = useRef(false);
-  const vastProgressFiredRef = useRef<Set<number>>(new Set());
-  const vastQuartilesFiredRef = useRef<{
-    impression: boolean;
-    start: boolean;
-    firstQuartile: boolean;
-    midpoint: boolean;
-    thirdQuartile: boolean;
-    complete: boolean;
-  }>({
-    impression: false,
-    start: false,
-    firstQuartile: false,
-    midpoint: false,
-    thirdQuartile: false,
-    complete: false,
-  });
-  const [activeVastAd, setActiveVastAd] = useState<VastLinearAd | null>(null);
-  const [isVastFetching, setIsVastFetching] = useState(false);
-  const [isVastPlaying, setIsVastPlaying] = useState(false);
-  const [vastCurrentTime, setVastCurrentTime] = useState(0);
-  const [vastDuration, setVastDuration] = useState(0);
-  const [isVastMuted, setIsVastMuted] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -107,13 +69,6 @@ export function VideoPlayer({
     lastTimeRef.current = 0;
     viewReported.current = false;
     triedProxyRef.current = false;
-    vastAttemptedRef.current = false;
-    vastProgressFiredRef.current.clear();
-    setActiveVastAd(null);
-    setIsVastFetching(false);
-    setIsVastPlaying(false);
-    setVastCurrentTime(0);
-    setVastDuration(0);
     setIsPlaying(false);
     setCurrentTime(0);
     setShowPoster(true);
@@ -285,265 +240,15 @@ export function VideoPlayer({
     }
   };
 
-  const evaluateVastProgressBeacons = (
-    ad: VastLinearAd,
-    currentSeconds: number,
-    durationSeconds: number,
-    isCompleted = false
-  ) => {
-    if (!vastQuartilesFiredRef.current.impression && currentSeconds > 0) {
-      vastQuartilesFiredRef.current.impression = true;
-      fireVastBeacons(ad.tracking.impressions);
-    }
-    if (!vastQuartilesFiredRef.current.start && currentSeconds > 0) {
-      vastQuartilesFiredRef.current.start = true;
-      fireVastBeacons(ad.tracking.start);
-    }
-
-    if (durationSeconds > 0) {
-      const ratio = isCompleted ? 1 : currentSeconds / durationSeconds;
-      if (ratio >= 0.25 && !vastQuartilesFiredRef.current.firstQuartile) {
-        vastQuartilesFiredRef.current.firstQuartile = true;
-        fireVastBeacons(ad.tracking.firstQuartile);
-      }
-      if (ratio >= 0.5 && !vastQuartilesFiredRef.current.midpoint) {
-        vastQuartilesFiredRef.current.midpoint = true;
-        fireVastBeacons(ad.tracking.midpoint);
-      }
-      if (ratio >= 0.75 && !vastQuartilesFiredRef.current.thirdQuartile) {
-        vastQuartilesFiredRef.current.thirdQuartile = true;
-        fireVastBeacons(ad.tracking.thirdQuartile);
-      }
-    }
-
-    if (Array.isArray(ad.tracking.progress)) {
-      ad.tracking.progress.forEach((prog, idx) => {
-        if (vastProgressFiredRef.current.has(idx)) return;
-        let shouldFire = false;
-        if (prog.offsetSeconds !== null) {
-          if (
-            currentSeconds >= prog.offsetSeconds ||
-            (isCompleted &&
-              durationSeconds > 0 &&
-              prog.offsetSeconds <= durationSeconds + 1)
-          ) {
-            shouldFire = true;
-          }
-        } else if (prog.offsetRatio !== null && durationSeconds > 0) {
-          const ratio = isCompleted ? 1 : currentSeconds / durationSeconds;
-          if (ratio >= prog.offsetRatio) {
-            shouldFire = true;
-          }
-        }
-        if (shouldFire) {
-          vastProgressFiredRef.current.add(idx);
-          fireVastBeacons([prog.url]);
-        }
-      });
-    }
-  };
-
-  const finishVastPreRollAndPlayMain = (wasSkipped = false) => {
-    if (activeVastAd) {
-      if (wasSkipped) {
-        fireVastBeacons(activeVastAd.tracking.skip);
-      } else {
-        const dur =
-          adVideoRef.current &&
-          Number.isFinite(adVideoRef.current.duration) &&
-          adVideoRef.current.duration > 0
-            ? adVideoRef.current.duration
-            : activeVastAd.durationSeconds || 15;
-        evaluateVastProgressBeacons(activeVastAd, dur, dur, true);
-        if (!vastQuartilesFiredRef.current.complete) {
-          vastQuartilesFiredRef.current.complete = true;
-          fireVastBeacons(activeVastAd.tracking.complete);
-        }
-      }
-    }
-    if (adVideoRef.current) {
-      try {
-        adVideoRef.current.pause();
-        adVideoRef.current.removeAttribute("src");
-        adVideoRef.current.load();
-      } catch {
-        // Ignore cleanup errors
-      }
-    }
-    setActiveVastAd(null);
-    setIsVastPlaying(false);
-    setVastCurrentTime(0);
-    setVastDuration(0);
-    void startMainVideoPlayback();
-  };
-
   const handlePosterPlayClick = async () => {
-    if (!videoRef.current || isVastFetching) return;
+    if (!videoRef.current) return;
     setPlayError(false);
     setError("");
     setPreviewEnabled(true);
-
-    // Trigger ExoClick Zone 2 (6112678) VAST Pre-Roll once per video load when enabled
-    if (!vastAttemptedRef.current) {
-      vastAttemptedRef.current = true;
-      setIsVastFetching(true);
-      try {
-        const adSettings = await fetchAdvertisementSettings();
-        if (adSettings.exoInStreamVastEnabled) {
-          const vastAd = await resolveVastLinearAd(
-            EXOCLICK_CONFIG.inStreamVast.vastUrl
-          );
-          if (vastAd && vastAd.mediaUrl) {
-            vastProgressFiredRef.current.clear();
-            vastQuartilesFiredRef.current = {
-              impression: false,
-              start: false,
-              firstQuartile: false,
-              midpoint: false,
-              thirdQuartile: false,
-              complete: false,
-            };
-            setVastCurrentTime(0);
-            setVastDuration(vastAd.durationSeconds || 15);
-            setIsVastMuted(isMuted);
-            setIsVastPlaying(false);
-            setActiveVastAd(vastAd);
-            setShowPoster(false);
-            setIsVastFetching(false);
-            return;
-          } else {
-            vastDebugLog("No-fill fallback: starting main video immediately");
-          }
-        }
-      } catch {
-        vastDebugLog(
-          "Ad playback error during VAST fetch: falling back to main video"
-        );
-      }
-      setIsVastFetching(false);
-    }
-
     await startMainVideoPlayback();
   };
 
-  // Start VAST ad playback when activeVastAd mounts, with 12s watchdog fallback
-  useEffect(() => {
-    if (!activeVastAd || !adVideoRef.current) return;
-    const adEl = adVideoRef.current;
-    let started = false;
-
-    const watchdog = setTimeout(() => {
-      if (!started) {
-        vastDebugLog(
-          "Ad playback error: 12s watchdog timeout, falling back to main video"
-        );
-        fireVastBeacons(activeVastAd.tracking.errors, { errorCode: 402 });
-        finishVastPreRollAndPlayMain(false);
-      }
-    }, 12000);
-
-    const handleAdPlaying = () => {
-      started = true;
-      setIsVastPlaying(true);
-      clearTimeout(watchdog);
-      vastDebugLog("Ad playback started", {
-        durationSeconds: activeVastAd.durationSeconds,
-        skipDelaySeconds: activeVastAd.skipDelaySeconds,
-        muted: adEl.muted,
-      });
-      if (!vastQuartilesFiredRef.current.impression) {
-        vastQuartilesFiredRef.current.impression = true;
-        fireVastBeacons(activeVastAd.tracking.impressions);
-      }
-      if (!vastQuartilesFiredRef.current.start) {
-        vastQuartilesFiredRef.current.start = true;
-        fireVastBeacons(activeVastAd.tracking.start);
-      }
-    };
-
-    const handleAdPause = () => {
-      if (adEl.ended) {
-        setIsVastPlaying(false);
-      }
-    };
-
-    adEl.addEventListener("playing", handleAdPlaying);
-    adEl.addEventListener("pause", handleAdPause);
-    adEl.muted = isVastMuted;
-
-    let rafId: number | null = null;
-    const syncProgress = () => {
-      if (adVideoRef.current) {
-        const cur = adVideoRef.current.currentTime;
-        const dur =
-          Number.isFinite(adVideoRef.current.duration) &&
-          adVideoRef.current.duration > 0
-            ? adVideoRef.current.duration
-            : activeVastAd.durationSeconds || 15;
-        if (Number.isFinite(cur) && cur >= 0) {
-          setVastCurrentTime(cur);
-          if (cur > 0 && !adVideoRef.current.paused) {
-            if (!started) {
-              started = true;
-              clearTimeout(watchdog);
-            }
-            setIsVastPlaying(true);
-            evaluateVastProgressBeacons(activeVastAd, cur, dur, false);
-          }
-        }
-        if (Number.isFinite(dur) && dur > 0) {
-          setVastDuration(dur);
-        }
-      }
-      rafId = requestAnimationFrame(syncProgress);
-    };
-    rafId = requestAnimationFrame(syncProgress);
-
-    const playAttempt = adEl.play();
-    if (playAttempt !== undefined) {
-      playAttempt.catch(() => {
-        // Retry muted if browser blocked unmuted playback
-        adEl.muted = true;
-        setIsVastMuted(true);
-        adEl.play().catch(() => {
-          clearTimeout(watchdog);
-          vastDebugLog(
-            "Ad playback error: autoplay blocked even when muted, falling back to main video"
-          );
-          fireVastBeacons(activeVastAd.tracking.errors, { errorCode: 405 });
-          finishVastPreRollAndPlayMain(false);
-        });
-      });
-    }
-
-    return () => {
-      clearTimeout(watchdog);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      adEl.removeEventListener("playing", handleAdPlaying);
-      adEl.removeEventListener("pause", handleAdPause);
-    };
-  }, [activeVastAd]);
-
-  const handleVastTimeUpdate = () => {
-    if (!adVideoRef.current || !activeVastAd) return;
-    const current = adVideoRef.current.currentTime;
-    const dur =
-      Number.isFinite(adVideoRef.current.duration) &&
-      adVideoRef.current.duration > 0
-        ? adVideoRef.current.duration
-        : activeVastAd.durationSeconds || 15;
-
-    setVastCurrentTime(current);
-    setVastDuration(dur);
-    evaluateVastProgressBeacons(activeVastAd, current, dur, false);
-  };
-
   const togglePlay = async () => {
-    if (activeVastAd || isVastFetching) return;
-    if (!vastAttemptedRef.current && !isPlaying) {
-      await handlePosterPlayClick();
-      return;
-    }
     if (videoRef.current) {
       if (isPlaying) {
         videoRef.current.pause();
@@ -900,11 +605,7 @@ export function VideoPlayer({
 
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <div className="w-15 h-15 sm:w-20 sm:h-20 bg-primary group-hover/poster:bg-primary-hover text-pure-white rounded-full flex items-center justify-center shadow-[0_8px_28px_rgba(229,9,36,0.5)] border border-pure-white/25 transition-all duration-200 group-hover/poster:scale-105 group-active/poster:scale-95">
-              {isVastFetching ? (
-                <div className="w-7 h-7 sm:w-9 sm:h-9 border-3 border-pure-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <Play className="w-7 h-7 sm:w-9 sm:h-9 translate-x-0.5" fill="currentColor" strokeWidth={1.9} />
-              )}
+              <Play className="w-7 h-7 sm:w-9 sm:h-9 translate-x-0.5" fill="currentColor" strokeWidth={1.9} />
             </div>
             {playError && (
               <div className="mt-4 sm:mt-5 px-4 sm:px-5 py-2 bg-neutral-950/90 backdrop-blur-md text-neutral-50 text-xs sm:text-sm rounded-full font-semibold border border-primary/50 tracking-wide shadow-lg">
@@ -915,176 +616,8 @@ export function VideoPlayer({
         </div>
       )}
 
-      {/* ExoClick Zone 2 (6112678) In-Stream VAST Pre-Roll Overlay */}
-      {activeVastAd && (
-        <div
-          data-exoclick-vast-zone={EXOCLICK_CONFIG.inStreamVast.zoneId}
-          className="absolute inset-0 z-35 bg-black flex flex-col justify-between overflow-hidden"
-        >
-          {activeVastAd.clickThroughUrl &&
-          /^https?:\/\//i.test(activeVastAd.clickThroughUrl) ? (
-            <a
-              href={isVastPlaying ? activeVastAd.clickThroughUrl : undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-vast-video-clickthrough="true"
-              aria-label={
-                activeVastAd.displayUrl
-                  ? `Visit Advertiser (${activeVastAd.displayUrl})`
-                  : "Visit Advertiser"
-              }
-              onClick={(e) => {
-                if (!isVastPlaying || !activeVastAd.clickThroughUrl) {
-                  e.preventDefault();
-                  return;
-                }
-                fireVastBeacons(activeVastAd.tracking.clickTracking);
-              }}
-              className={`w-full h-full block bg-black ${
-                isVastPlaying ? "cursor-pointer" : "cursor-default"
-              }`}
-            >
-              <video
-                ref={adVideoRef}
-                src={activeVastAd.mediaUrl}
-                playsInline
-                muted={isVastMuted}
-                onTimeUpdate={handleVastTimeUpdate}
-                onEnded={() => finishVastPreRollAndPlayMain(false)}
-                onError={() => {
-                  vastDebugLog("Ad playback error: HTML5 <video> media error, falling back to main video");
-                  fireVastBeacons(activeVastAd.tracking.errors);
-                  finishVastPreRollAndPlayMain(false);
-                }}
-                className="w-full h-full object-contain bg-black pointer-events-auto"
-              />
-            </a>
-          ) : (
-            <video
-              ref={adVideoRef}
-              src={activeVastAd.mediaUrl}
-              playsInline
-              muted={isVastMuted}
-              onTimeUpdate={handleVastTimeUpdate}
-              onEnded={() => finishVastPreRollAndPlayMain(false)}
-              onError={() => {
-                vastDebugLog("Ad playback error: HTML5 <video> media error, falling back to main video");
-                fireVastBeacons(activeVastAd.tracking.errors);
-                finishVastPreRollAndPlayMain(false);
-              }}
-              className="w-full h-full object-contain bg-black"
-            />
-          )}
-
-          {/* Top Bar: Ad Badge, Remaining Countdown, Mute Toggle & Learn More CTA */}
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-40 pointer-events-none"
-          >
-            <div className="flex items-center gap-2 bg-black/75 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-lg text-xs font-semibold text-white pointer-events-auto">
-              <span className="bg-amber-500 text-neutral-950 font-bold px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider">
-                Ad
-              </span>
-              <span className="tabular-nums text-neutral-200">
-                {Math.max(0, Math.ceil((vastDuration || 15) - vastCurrentTime))}s
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 pointer-events-auto">
-              {activeVastAd.clickThroughUrl &&
-                /^https?:\/\//i.test(activeVastAd.clickThroughUrl) && (
-                  <a
-                    href={
-                      isVastPlaying ? activeVastAd.clickThroughUrl : undefined
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-vast-cta-clickthrough="true"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!isVastPlaying || !activeVastAd.clickThroughUrl) {
-                        e.preventDefault();
-                        return;
-                      }
-                      fireVastBeacons(activeVastAd.tracking.clickTracking);
-                    }}
-                    className="inline-flex items-center gap-1.5 bg-black/75 hover:bg-black/90 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-                  >
-                    <span>Visit Advertiser</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const nextMute = !isVastMuted;
-                  setIsVastMuted(nextMute);
-                  if (adVideoRef.current) {
-                    adVideoRef.current.muted = nextMute;
-                  }
-                }}
-                aria-label={isVastMuted ? "Unmute ad" : "Mute ad"}
-                className="p-2 bg-black/75 hover:bg-black/90 backdrop-blur-md border border-white/20 text-white rounded-lg transition-colors"
-              >
-                {isVastMuted ? (
-                  <VolumeX className="w-4 h-4" />
-                ) : (
-                  <Volume2 className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Bottom Bar: 5-Second Skip Delay Countdown / Skip Ad Button & Progress Bar */}
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-0 inset-x-0 z-40 flex flex-col pointer-events-none"
-          >
-            <div className="flex justify-end px-3 pb-3">
-              {vastCurrentTime >= activeVastAd.skipDelaySeconds ? (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    finishVastPreRollAndPlayMain(true);
-                  }}
-                  className="pointer-events-auto inline-flex items-center gap-2 bg-black/85 hover:bg-primary text-white border border-white/30 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold tracking-wide shadow-xl transition-colors cursor-pointer"
-                >
-                  <span>Skip Ad</span>
-                  <SkipForward className="w-4 h-4" />
-                </button>
-              ) : (
-                <div className="pointer-events-auto bg-black/80 backdrop-blur-md border border-white/20 text-neutral-200 px-3.5 py-2 rounded-lg text-xs font-semibold tabular-nums">
-                  Skip Ad in{" "}
-                  {Math.max(
-                    1,
-                    Math.ceil(activeVastAd.skipDelaySeconds - vastCurrentTime)
-                  )}
-                  s
-                </div>
-              )}
-            </div>
-
-            <div className="w-full h-1 bg-white/20 pointer-events-auto">
-              <div
-                className="h-full bg-amber-400 transition-[width] duration-150"
-                style={{
-                  width: `${
-                    vastDuration > 0
-                      ? Math.min(100, (vastCurrentTime / vastDuration) * 100)
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Controls Overlay */}
-      {!showPoster && !activeVastAd && (
+      {!showPoster && (
         <div
           className={`absolute inset-0 z-20 flex flex-col justify-end bg-gradient-to-t from-black/90 via-transparent to-transparent transition-opacity duration-200 ${
             showControls || isDragging || isHovering ? "opacity-100" : "opacity-0 cursor-none"

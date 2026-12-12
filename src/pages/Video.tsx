@@ -4,8 +4,12 @@ import { useVideoBySlug, useAdjacentVideos } from "../hooks/useVideos";
 import { useVote } from "../hooks/useVote";
 import { VideoPlayer } from "../components/video/VideoPlayer";
 import { AdsterraBanner320x50 } from "../components/ads/AdsterraBanner320x50";
-import { ExoClickMobileBanner } from "../components/ads/ExoClickMobileBanner";
-import { ADSTERRA_ENABLED, ADSTERRA_CONFIG } from "../lib/adsterraConfig";
+import { AdsterraBanner300x250 } from "../components/ads/AdsterraBanner300x250";
+import {
+  ADSTERRA_ENABLED,
+  ADSTERRA_CONFIG,
+  useAdvertisementSettings,
+} from "../lib/adsterraConfig";
 import { VideoGallery } from "../components/video/VideoGallery";
 import { RelatedVideos } from "../components/video/RelatedVideos";
 import { SEO } from "../components/seo/SEO";
@@ -51,6 +55,7 @@ export function Video() {
   const [isTagsExpanded, setIsTagsExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [reportedNotice, setReportedNotice] = useState(false);
+  const { settings: adSettings } = useAdvertisementSettings();
 
   // Default to empty object if video is undefined for useVote hook safety
   const { likePercentage, localVote, handleVote } = useVote(video || ({} as any));
@@ -382,11 +387,12 @@ export function Video() {
                     <Download className="w-4 h-4 shrink-0" strokeWidth={1.9} />
                     <span>Download</span>
                   </Link>
-                ) : ADSTERRA_ENABLED ? (
+                ) : ADSTERRA_ENABLED && adSettings.smartlinkEnabled ? (
                   <a
-                    href={ADSTERRA_CONFIG.smartlinkUrl}
+                    href={ADSTERRA_CONFIG.smartlink.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-adsterra-smartlink={ADSTERRA_CONFIG.smartlink.id}
                     className="h-10 sm:h-11 inline-flex items-center gap-1.5 px-4 sm:px-5 bg-primary hover:bg-primary-hover border border-primary rounded-full text-xs sm:text-[13px] font-semibold text-pure-white transition-all active:scale-95 shadow-sm shrink-0"
                   >
                     <Download className="w-4 h-4 shrink-0" strokeWidth={1.9} />
@@ -518,10 +524,10 @@ export function Video() {
                 )}
               </div>
 
-              {/* ExoClick Zone 1 — Mobile 300x250 Banner (Below Video Details, Mobile Only) */}
-              <ExoClickMobileBanner
+              {/* Adsterra 300x250 Banner (Below Video Details, Mobile Only) */}
+              <AdsterraBanner300x250
                 placement={`video-mobile-below-${video.id}`}
-                className="mt-4"
+                className="md:hidden mt-4"
               />
 
               {/* Prev / Next Navigation Cards */}
